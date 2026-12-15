@@ -52,10 +52,10 @@ void JobLifecycleTrackerAgent::processEventCustom(const std::shared_ptr<CustomEv
         num_completed_jobs_++;
         break;
       case JobLifecycleEventType::FAIL:
-        WRENCH_INFO("Job #%d has failed", job_id);
-        job_lifecycles_->at(pos)->set_end_time(when);
+        WRENCH_INFO("Job #%d has failed on %s: %s", job_id, sender.c_str(), message->get_failure_cause().c_str());
+        job_lifecycles_->at(pos)->set_failure_time(when);
         job_lifecycles_->at(pos)->set_final_status("FAILED");
-        // TODO add set_failure_cause if possible to get it
+        job_lifecycles_->at(pos)->set_failure_cause(message->get_failure_cause());
         num_failed_jobs_++;
         break;
       default:
@@ -123,9 +123,9 @@ int JobLifecycleTrackerAgent::main()
       n_wait++;
     }
 
-    // execution time for all jobs
+    // execution time for all jobs, but failed ones (a job killed by a compute node shutdown only ran partially)
     double e = jl->get_execution_time();
-    if (e >= 0.0) {
+    if (e >= 0.0 && jl->get_final_status() != "FAILED") {
       sum_exec += e;
       min_exec = std::min(min_exec, e);
       max_exec = std::max(max_exec, e);
@@ -137,7 +137,7 @@ int JobLifecycleTrackerAgent::main()
     if (jl->get_final_status() == "REJECTED") {
       if (d >= 0.0)
         tat = d;
-    } else {
+    } else if (jl->get_final_status() != "FAILED") {
       if (d >= 0.0 && w >= 0.0 && e >= 0.0)
         tat = d + w + e;
     }

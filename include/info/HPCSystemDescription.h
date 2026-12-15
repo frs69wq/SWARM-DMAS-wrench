@@ -16,6 +16,7 @@ class HPCSystemDescription {
   int storage_amount_in_gb_;
   bool has_gpu_;
   std::string network_interconnect_;
+  size_t num_nodes_down_ = 0; // compute nodes currently shut down, among the num_nodes_ of the system
 
 public:
   HPCSystemDescription(const std::string& name, const std::string& site, HPCSystemType type, size_t num_nodes,
@@ -58,12 +59,18 @@ public:
   const char* get_cname() const { return name_.c_str(); }
   const std::string& get_site() const { return site_; }
   HPCSystemType get_type() const { return type_; }
-  size_t get_num_nodes() const { return num_nodes_; }
+  // Number of compute nodes that are up: the one to bid and decide with
+  size_t get_num_nodes() const { return num_nodes_ - num_nodes_down_; }
+  size_t get_total_num_nodes() const { return num_nodes_; }
   double get_node_speed() const { return node_speed_; }
   int get_memory_amount_in_gb() const { return memory_amount_in_gb_; }
   int get_storage_amount_in_gb() const { return storage_amount_in_gb_; }
   const std::string& get_network_interconnect() const { return network_interconnect_; }
   bool has_gpu() const { return has_gpu_; }
+  size_t get_num_nodes_down() const { return num_nodes_down_; }
+
+  // Called each time compute nodes of this HPC system are shut down or brought back
+  void set_num_nodes_down(size_t num_nodes_down) { num_nodes_down_ = num_nodes_down; }
 
   static HPCSystemType string_to_hpc_system_type(const std::string& s)
   {
@@ -97,15 +104,19 @@ public:
 
   nlohmann::json to_json() const
   {
-    return {{"name", name_},
+    nlohmann::json j = {{"name", name_},
             {"site", site_},
             {"type", hpc_system_type_to_string(type_)},
-            {"num_nodes", num_nodes_},
+            {"num_nodes", get_num_nodes()},
             {"node_speed", node_speed_},
             {"memory_amount_in_gb", memory_amount_in_gb_},
             {"storage_amount_in_gb", storage_amount_in_gb_},
             {"has_gpu", has_gpu_},
             {"network_interconnect", network_interconnect_}};
+    // Only present when some compute nodes are down, so that bidders get the same input as without hardware failures
+    if (num_nodes_down_ > 0)
+      j["num_nodes_down"] = num_nodes_down_;
+    return j;
   }
 };
 

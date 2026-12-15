@@ -28,12 +28,23 @@ class JobSchedulingAgent : public ExecutionController {
 
   std::unordered_map<int, std::map<std::shared_ptr<JobSchedulingAgent>, std::pair<double, double>>> all_bids_;
 
+  // What is reported in the START event of a job, filled when the job is built and when it actually starts
+  struct JobStartInfo {
+    double start_time = -1.0;
+    std::string node_list;
+    double runtime_fraction;
+    double runtime;
+    double estimated_runtime;
+  };
+  std::unordered_map<int, JobStartInfo> job_start_info_;
+
   int main() override;
   void processEventCustom(const std::shared_ptr<CustomEvent>& event) override;
   void processEventCompoundJobCompletion(const std::shared_ptr<CompoundJobCompletedEvent>& event) override;
   void processEventCompoundJobFailure(const std::shared_ptr<CompoundJobFailedEvent>& event) override;
   void processEventTimer(const std::shared_ptr<wrench::TimerEvent>& event) override;
   void build_and_submit_job(int job_id, const std::shared_ptr<JobDescription>& job_description);
+  void send_start_event(int job_id);
 
 public:
   JobSchedulingAgent(const std::string& hostname, const std::shared_ptr<HPCSystemDescription>& hpc_system_description,
@@ -53,6 +64,8 @@ public:
     scheduling_policy_->set_job_scheduling_agent_network(network);
   }
   const std::shared_ptr<HPCSystemDescription>& get_hpc_system_description() const { return hpc_system_description_; }
+  // Called by the ResourceSwitchingAgent each time compute nodes of this HPC system are shut down or brought back
+  void set_num_compute_nodes_down(size_t num_nodes_down);
 
   const std::shared_ptr<BatchComputeService>& get_batch_compute_service() const { return batch_compute_service_; }
 

@@ -38,7 +38,12 @@
       - [x] When a job scheduling agent is notified of missing heartbearts from another agent, it moves it from the healthy set to the failed set. 
     - [ ] Shall we warn the workload submission agent too?
 - [ ] Add a resource switching agent that can turn hardware resources on and off
-  - [ ] 
+  - [x] Shut down (and bring back) a fraction of the compute nodes of an HPC system with WRENCH `reclaimHosts()`/`releaseHosts()`
+  - [x] Make bidding aware of shut down nodes: bidders, acceptance tests, and the centralized policy see a description whose `num_nodes` only counts the nodes that are up (plus `num_nodes_down` when > 0, the total being their sum)
+    - [ ] Add a sentence to the LLM prompt files (`prompts/`) explaining that `num_nodes` only counts the compute nodes that are up, and that `num_nodes_down` (only present when > 0) is the number of nodes currently shut down
+  - [x] Record the start time and node list of jobs killed by a compute node shutdown
+  - [ ] Resubmit killed jobs? (strategy to be defined)
+  - [ ] Turn links on and off
 
 ## FIXME
 - [x] gather all the command line arguments of a simulation run into a json file.

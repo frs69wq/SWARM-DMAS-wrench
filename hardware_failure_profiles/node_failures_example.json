@@ -1,0 +1,28 @@
+[
+    {
+      "type": "cluster",
+      "resource": "Aurora",
+      "fraction": 0.9,
+      "off_time": 1000.0,
+      "on_time": 20000.0
+    },
+    {
+      "type": "cluster",
+      "resource": "Andes",
+      "fraction": 0.5,
+      "off_time": 3600.0,
+      "on_time": 36000.0
+    },
+    {
+      "type": "cluster",
+      "resource": "Andes",
+      "fraction": 0.25,
+      "off_time": 7200.0
+    },
+    {
+      "type": "cluster",
+      "resource": "Frontier",
+      "fraction": 0.3,
+      "off_time": 7200.0
+    }
+]

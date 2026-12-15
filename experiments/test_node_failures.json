@@ -1,0 +1,9 @@
+{
+    "platform": "platforms/AmSC.xml",
+    "workload": "data_generation/data/bursty_high_stress_large_long_54_rho0.9.json",
+    "centralized_submission": false,
+    "decentralized_policy": "PureLocal",
+    "heartbeat_period": 5,
+    "heartbeat_expiration": 15,
+    "hardware_failure_profile": "hardware_failure_profiles/node_failures_example.json"
+}

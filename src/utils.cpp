@@ -90,11 +90,18 @@ int do_not_pass_acceptance_tests(const std::shared_ptr<JobDescription>& job_desc
     do_pass = 1;
 
   if (job_description->get_num_nodes() > hpc_system_description->get_num_nodes())
-    do_pass = 2;
+    do_pass = (job_description->get_num_nodes() >
+               hpc_system_description->get_total_num_nodes())
+                  ? 2
+                  : 4; // would fit if all the compute nodes were up
 
   if (job_description->get_requested_memory_gb() >
       (hpc_system_description->get_num_nodes() * hpc_system_description->get_memory_amount_in_gb()))
-    do_pass = 3;
+    do_pass = (job_description->get_requested_memory_gb() >
+               (hpc_system_description->get_total_num_nodes() *
+                hpc_system_description->get_memory_amount_in_gb()))
+                  ? 3
+                  : 5; // would fit if all the compute nodes were up
 
   // TODO add test for storage
 
@@ -113,9 +120,30 @@ std::string get_failure_cause_as_string(int failure_code)
     case 3:
       return "Job requires more memory than the System has";
       break;
+    case 4:
+      return "Job requires more nodes than the System has up";
+      break;
+    case 5:
+      return "Job requires more memory than the System has up";
+      break;
     default:
       return "Unknown failure code";
   }
+}
+
+std::string get_failure_cause_as_string(const std::shared_ptr<wrench::FailureCause>& cause)
+{
+  // Short and CSV-friendly causes for the failures induced by compute nodes being shut down
+  if (std::dynamic_pointer_cast<wrench::JobKilled>(cause))
+    return "Job killed by a compute node shutdown";
+  if (std::dynamic_pointer_cast<wrench::NotEnoughResourcesForJob>(cause))
+    return "Job requires more nodes than the System has up";
+  if (cause == nullptr)
+    return "Unknown failure cause";
+  // Generic WRENCH failure: remove double quotes that would break the CSV output
+  auto as_string = cause->toString();
+  as_string.erase(std::remove(as_string.begin(), as_string.end(), '"'), as_string.end());
+  return as_string;
 }
 
 std::string
@@ -200,4 +228,30 @@ nlohmann::json build_bidder_input(const std::shared_ptr<JobDescription>& job_des
   if (!bidder_prompt.empty())
     input["prompt"] = bidder_prompt;
   return input;
+}
+
+std::string get_node_list_as_string(const std::map<simgrid::s4u::Host*, std::tuple<unsigned long, sg_size_t>>& resources)
+{
+  std::vector<int> radicals;
+  radicals.reserve(resources.size());
+  for (const auto& kv : resources) {
+    // Extract the numeric radical from hostname (format: prefix-<radical>.suffix)
+    const auto& hostname = kv.first->get_name();
+    auto dash_pos        = hostname.rfind('-');
+    auto dot_pos         = hostname.find('.', dash_pos);
+    radicals.push_back(std::stoi(hostname.substr(dash_pos + 1, dot_pos - dash_pos - 1)));
+  }
+  // Build compact range string, e.g. "0-4:6-7:11:20-31"
+  std::sort(radicals.begin(), radicals.end());
+  std::string node_list;
+  for (size_t i = 0; i < radicals.size();) {
+    if (!node_list.empty())
+      node_list += ":";
+    size_t j = i;
+    while (j + 1 < radicals.size() && radicals[j + 1] == radicals[j] + 1)
+      j++;
+    node_list += (j > i) ? std::to_string(radicals[i]) + "-" + std::to_string(radicals[j]) : std::to_string(radicals[i]);
+    i = j + 1;
+  }
+  return node_list;
 }

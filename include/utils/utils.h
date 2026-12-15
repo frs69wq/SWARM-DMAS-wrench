@@ -20,6 +20,8 @@ double get_job_start_time_estimate_on(const std::shared_ptr<JobDescription>& job
 int do_not_pass_acceptance_tests(const std::shared_ptr<JobDescription>& job_description,
                                  const std::shared_ptr<HPCSystemDescription>& hpc_system_description);
 std::string get_failure_cause_as_string(int failure_code);
+std::string get_failure_cause_as_string(const std::shared_ptr<wrench::FailureCause>& cause);
+std::string get_node_list_as_string(const std::map<simgrid::s4u::Host*, std::tuple<unsigned long, sg_size_t>>& resources);
 std::string get_all_bids_as_string(
     const std::map<std::shared_ptr<wrench::JobSchedulingAgent>, std::pair<double, double>>& all_bids);
 // Number of systems sharing the highest bid. When it is above 1, the tie-breaker decides the placement.

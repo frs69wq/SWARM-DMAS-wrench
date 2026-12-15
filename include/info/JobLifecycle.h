@@ -74,6 +74,15 @@ public:
       execution_time_ = end_time_ - start_time_;
   }
 
+  // A job can fail before it starts (e.g., not enough compute nodes up anymore) or while running (e.g., killed by a
+  // compute node shutdown). The execution time is only defined in the latter case.
+  void set_failure_time(double when)
+  {
+    end_time_ = when;
+    if (start_time_ >= 0)
+      execution_time_ = end_time_ - start_time_;
+  }
+
   void set_scheduled_on(const std::string& hpc_system) { scheduled_on_ = hpc_system; }
 
   void set_bids(const std::string& bids) { bids_ = bids; }

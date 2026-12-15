@@ -5,6 +5,5 @@
     "decentralized_policy": "PythonBidding",
     "decentralized_bidder": "python_scripts/HeuristicBidding.py",
     "heartbeat_period": 5,
-    "heartbeat_expiration": 15,
-    "hardware_failure_profile": "hardware_failure_profiles/test.json"
+    "heartbeat_expiration": 15
 }

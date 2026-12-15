@@ -22,6 +22,14 @@ void JobSchedulingAgent::mark_agent_as_failed(std::shared_ptr<JobSchedulingAgent
   scheduling_policy_->mark_agent_as_failed(agent);
 }
 
+void JobSchedulingAgent::set_num_compute_nodes_down(size_t num_nodes_down)
+{
+  hpc_system_description_->set_num_nodes_down(num_nodes_down);
+  WRENCH_INFO("%zu/%zu compute nodes of '%s' are now down", num_nodes_down,
+              hpc_system_description_->get_total_num_nodes(),
+              hpc_system_description_->get_cname());
+}
+
 void JobSchedulingAgent::processEventCustom(const std::shared_ptr<CustomEvent>& event)
 {
   // Receive a Job Request message. It can be an initial submission or a forward.
@@ -150,6 +158,7 @@ void JobSchedulingAgent::processEventCustom(const std::shared_ptr<CustomEvent>& 
 void JobSchedulingAgent::processEventCompoundJobCompletion(const std::shared_ptr<CompoundJobCompletedEvent>& event)
 {
   auto job_id = std::stoi(event->job->getName());
+  job_start_info_.erase(job_id);
   WRENCH_DEBUG("Job #%d, which I ran locally, has completed. Notifying the Job Lifecycle Tracker Agent", job_id);
   tracker_->getCommPort()->dputMessage(new JobLifecycleTrackingMessage(job_id, hpc_system_description_->get_name(),
                                                                   wrench::S4U_Simulation::getClock(),
@@ -158,14 +167,7 @@ void JobSchedulingAgent::processEventCompoundJobCompletion(const std::shared_ptr
 
 void JobSchedulingAgent::build_and_submit_job(int job_id, const std::shared_ptr<JobDescription>& job_description)
 {
-  auto job        = job_manager_->createCompoundJob(std::to_string(job_id));
-  // Capture actual start time for later use in the logging action
-  auto start_time = std::make_shared<double>(-1.0);
-  auto tracking   = job->addCustomAction("", 0, 0,
-                                         [start_time](const std::shared_ptr<ActionExecutor>&) {
-                                           *start_time = wrench::S4U_Simulation::getClock();
-                                         },
-                                         {[](const std::shared_ptr<ActionExecutor>&) {}});
+  auto job = job_manager_->createCompoundJob(std::to_string(job_id));
   auto scaling_factor   = compute_speedup(this->getHost()->get_speed(), hpc_system_description_->has_gpu());
   // The job only uses a fraction of its scaled walltime. The batch scheduler still sees the requested walltime.
   auto runtime_fraction = get_runtime_fraction(job_id, runtime_fraction_lower_bound_);
@@ -177,55 +179,72 @@ void JobSchedulingAgent::build_and_submit_job(int job_id, const std::shared_ptr<
                "(runtime_fraction = %f)",
                job_id, hpc_system_description_->get_cname(), job_description->get_walltime(),
                job_description->get_walltime() / scaling_factor, scaling_factor, runtime, runtime_fraction);
+  job_start_info_[job_id] = {-1.0, "", runtime_fraction, runtime, estimated_runtime};
+
+  // Tracking action runs first: records the actual start time and the compute nodes allocated by the batch service
+  auto tracking = job->addCustomAction(
+      "", 0, 0,
+      [this, job_id](const std::shared_ptr<ActionExecutor>& executor) {
+        auto& info      = job_start_info_.at(job_id);
+        info.start_time = wrench::S4U_Simulation::getClock();
+        info.node_list  = get_node_list_as_string(executor->getActionExecutionService()->getComputeResources());
+      },
+      {[](const std::shared_ptr<ActionExecutor>&) {}});
   auto sleeper = job->addSleepAction("", runtime);
   job->addActionDependency(tracking, sleeper);
-  // Logging action runs after the sleeper: queries allocated hosts directly from the
-  // ActionExecutionService, builds a compact node range string, and sends the START event
+  // Logging action runs after the sleeper and sends the START event. If the job is killed before (e.g., because some
+  // of its compute nodes are shut down), the START event is sent by processEventCompoundJobFailure()
   auto logging = job->addCustomAction(
-      "", 0, 0,
-      [this, job_id, start_time, runtime_fraction, runtime, estimated_runtime](const std::shared_ptr<ActionExecutor>& executor) {
-        // Iterate all hosts allocated to this job by the batch service
-        const auto& resources = executor->getActionExecutionService()->getComputeResources();
-        std::vector<int> radicals;
-        radicals.reserve(resources.size());
-        for (const auto& kv : resources) {
-          // Extract the numeric radical from hostname (format: prefix-<radical>.suffix)
-          const auto& hostname = kv.first->get_name();
-          auto dash_pos        = hostname.rfind('-');
-          auto dot_pos         = hostname.find('.', dash_pos);
-          radicals.push_back(std::stoi(hostname.substr(dash_pos + 1, dot_pos - dash_pos - 1)));
-        }
-        // Build compact range string, e.g. "0-4:6-7:11:20-31"
-        std::sort(radicals.begin(), radicals.end());
-        std::string node_list;
-        for (size_t i = 0; i < radicals.size();) {
-          if (!node_list.empty())
-            node_list += ":";
-          size_t j = i;
-          while (j + 1 < radicals.size() && radicals[j + 1] == radicals[j] + 1)
-            j++;
-          node_list += (j > i) ? std::to_string(radicals[i]) + "-" + std::to_string(radicals[j])
-                                : std::to_string(radicals[i]);
-          i = j + 1;
-        }
-        tracker_->getCommPort()->dputMessage(new JobLifecycleTrackingMessage(
-            job_id, hpc_system_description_->get_name(), *start_time, JobLifecycleEventType::START, "", "",
-            node_list, runtime_fraction, runtime, estimated_runtime));
-      },
+      "", 0, 0, [this, job_id](const std::shared_ptr<ActionExecutor>&) { send_start_event(job_id); },
       {[](const std::shared_ptr<ActionExecutor>&) {}});
   job->addActionDependency(sleeper, logging);
   std::map<string, string> job_args = {{"-N", std::to_string(job_description->get_num_nodes())},
                                        {"-t", std::to_string(job_description->get_walltime())},
                                        {"-c", "1"}};
-  job_manager_->submitJob(job, batch_compute_service_, job_args);
+  try {
+    job_manager_->submitJob(job, batch_compute_service_, job_args);
+  } catch (ExecutionException& e) {
+    // Happens when compute nodes have been shut down and fewer nodes than requested remain up
+    WRENCH_INFO("Job #%d cannot be submitted on '%s': %s", job_id, hpc_system_description_->get_cname(),
+                e.getCause()->toString().c_str());
+    job_start_info_.erase(job_id);
+    tracker_->getCommPort()->dputMessage(new JobLifecycleTrackingMessage(
+        job_id, hpc_system_description_->get_name(), wrench::S4U_Simulation::getClock(), JobLifecycleEventType::FAIL,
+        "", get_failure_cause_as_string(e.getCause())));
+  }
+}
+
+void JobSchedulingAgent::send_start_event(int job_id)
+{
+  const auto& info = job_start_info_.at(job_id);
+  tracker_->getCommPort()->dputMessage(new JobLifecycleTrackingMessage(
+      job_id, hpc_system_description_->get_name(), info.start_time, JobLifecycleEventType::START, "", "",
+      info.node_list, info.runtime_fraction, info.runtime, info.estimated_runtime));
 }
 
 void JobSchedulingAgent::processEventCompoundJobFailure(const std::shared_ptr<CompoundJobFailedEvent>& event)
 {
   auto job_id = std::stoi(event->job->getName());
   WRENCH_DEBUG("Job #%d, which I'm running locally, has failed. Notifying the Job Lifecycle Tracker Agent", job_id);
+  // The job-level cause is a generic SomeActionsHaveFailed: the actual cause (e.g., JobKilled when compute nodes are
+  // shut down, NotEnoughResourcesForJob when fewer nodes than requested remain up) is attached to the actions.
+  auto cause = event->failure_cause;
+  if (std::dynamic_pointer_cast<SomeActionsHaveFailed>(cause)) {
+    for (const auto& action : event->job->getActions()) {
+      if (action->getFailureCause()) {
+        cause = action->getFailureCause();
+        break;
+      }
+    }
+  }
+  // START is normally reported once the job ends (see build_and_submit_job). If the job was killed while running
+  // (e.g., because some of its compute nodes were shut down), report it before the failure.
+  if (job_start_info_.at(job_id).start_time >= 0)
+    send_start_event(job_id);
+  job_start_info_.erase(job_id);
   tracker_->getCommPort()->dputMessage(new JobLifecycleTrackingMessage(
-      job_id, hpc_system_description_->get_name(), wrench::S4U_Simulation::getClock(), JobLifecycleEventType::FAIL));
+      job_id, hpc_system_description_->get_name(), wrench::S4U_Simulation::getClock(), JobLifecycleEventType::FAIL, "",
+      get_failure_cause_as_string(cause)));
 }
 
 void JobSchedulingAgent::processEventTimer(const std::shared_ptr<wrench::TimerEvent>& event)

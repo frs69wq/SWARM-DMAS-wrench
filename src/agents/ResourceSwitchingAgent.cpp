@@ -1,5 +1,7 @@
+#include <cmath>
 #include <fstream>
 
+#include "agents/JobSchedulingAgent.h"
 #include "agents/ResourceSwitchingAgent.h"
 
 WRENCH_LOG_CATEGORY(resource_switching_agent, "Log category for ResourceSwitchingAgent");
@@ -8,21 +10,40 @@ namespace wrench {
 
 using json = nlohmann::json;
 
+static const std::string OFF_PREFIX = "off:";
+static const std::string ON_PREFIX  = "on:";
+
 void ResourceSwitchingAgent::parse_failure_profile(const std::string& json_file)
 {
   std::ifstream file(json_file);
+  if (!file.is_open())
+    throw std::invalid_argument("ResourceSwitchingAgent: cannot open hardware failure profile '" + json_file + "'");
+
   json j;
   file >> j;
 
   for (const auto& entry : j) {
     FailureEvent event;
-    event.type     = entry["type"];
-    event.resource = entry["resource"];
-    if (entry.contains("fraction"))
-      event.fraction = entry["fraction"].get<double>();
-    event.turn_off_time = entry["turn_off_time"].get<double>();
-    if (entry.contains("turn_on_time"))
-      event.turn_on_time = entry["turn_on_time"].get<double>();
+    auto type = entry.at("type").get<std::string>();
+    if (type == "cluster")
+      event.type = ResourceType::CLUSTER;
+    else if (type == "link")
+      event.type = ResourceType::LINK;
+    else
+      throw std::invalid_argument("ResourceSwitchingAgent: unknown resource type '" + type + "'");
+
+    event.resource = entry.at("resource").get<std::string>();
+    event.fraction = entry.value("fraction", 1.0);
+    event.off_time = entry.at("off_time").get<double>();
+    event.on_time  = entry.value("on_time", -1.0);
+
+    if (event.type == ResourceType::CLUSTER && systems_.find(event.resource) == systems_.end())
+      throw std::invalid_argument("ResourceSwitchingAgent: unknown HPC system '" + event.resource + "'");
+    if (event.fraction <= 0 || event.fraction > 1)
+      throw std::invalid_argument("ResourceSwitchingAgent: fraction must be in (0, 1] for '" + event.resource + "'");
+    if (event.on_time >= 0 && event.on_time <= event.off_time)
+      throw std::invalid_argument("ResourceSwitchingAgent: on_time must be after off_time for '" + event.resource +
+                                  "'");
 
     failure_events_.push_back(event);
   }
@@ -30,56 +51,81 @@ void ResourceSwitchingAgent::parse_failure_profile(const std::string& json_file)
 
 void ResourceSwitchingAgent::schedule_events()
 {
-  for (const auto& event : failure_events_) {
-    this->setTimer(event.turn_off_time, "turn_off_" + event.resource + "_f" + std::to_string(event.fraction));
-    if (event.turn_on_time > 0)
-      this->setTimer(event.turn_on_time, "turn_on_" + event.resource + "_f" + std::to_string(event.fraction));
+  // Timer messages only carry the index of the event in failure_events_
+  for (size_t i = 0; i < failure_events_.size(); i++) {
+    this->setTimer(failure_events_[i].off_time, OFF_PREFIX + std::to_string(i));
+    if (failure_events_[i].on_time >= 0)
+      this->setTimer(failure_events_[i].on_time, ON_PREFIX + std::to_string(i));
   }
+}
+
+void ResourceSwitchingAgent::turn_off(FailureEvent& event)
+{
+  if (event.type == ResourceType::LINK) {
+    WRENCH_INFO("Turning Link '%s' OFF (not implemented yet, ignored)", event.resource.c_str());
+    return;
+  }
+
+  const auto& system     = systems_.at(event.resource);
+  auto& already_off      = nodes_currently_off_[event.resource];
+  auto num_nodes         = system.compute_nodes.size();
+  auto num_nodes_to_stop = static_cast<size_t>(std::ceil(static_cast<double>(num_nodes) * event.fraction));
+  if (num_nodes_to_stop > num_nodes - already_off.size()) {
+    WRENCH_WARN("Cannot shut down %zu nodes of '%s': only %zu are up. Shutting them all down", num_nodes_to_stop,
+                event.resource.c_str(), num_nodes - already_off.size());
+    num_nodes_to_stop = num_nodes - already_off.size();
+  }
+  if (num_nodes_to_stop == 0)
+    return;
+
+  // Deterministically pick the last compute nodes of the system that are still up
+  for (auto it = system.compute_nodes.rbegin();
+       it != system.compute_nodes.rend() && event.nodes_off.size() < num_nodes_to_stop; ++it)
+    if (already_off.find(*it) == already_off.end())
+      event.nodes_off.insert(*it);
+
+  WRENCH_INFO("Shutting down %zu/%zu compute nodes (%d%%) of HPC system '%s'", event.nodes_off.size(), num_nodes,
+              static_cast<int>(100 * event.fraction), event.resource.c_str());
+  // Jobs running on these nodes are killed, and queued jobs that do not fit anymore fail. Their Job Scheduling Agent
+  // is notified through a CompoundJobFailedEvent.
+  system.batch_compute_service->reclaimHosts(event.nodes_off);
+  already_off.insert(event.nodes_off.begin(), event.nodes_off.end());
+  system.job_scheduling_agent->set_num_compute_nodes_down(already_off.size());
+}
+
+void ResourceSwitchingAgent::turn_on(FailureEvent& event)
+{
+  if (event.type == ResourceType::LINK) {
+    WRENCH_INFO("Turning Link '%s' ON (not implemented yet, ignored)", event.resource.c_str());
+    return;
+  }
+  if (event.nodes_off.empty())
+    return;
+
+  const auto& system = systems_.at(event.resource);
+  WRENCH_INFO("Bringing back %zu compute nodes of HPC system '%s'", event.nodes_off.size(), event.resource.c_str());
+  // releaseHosts() requires the exact same set of nodes as the one passed to reclaimHosts()
+  system.batch_compute_service->releaseHosts(event.nodes_off);
+  for (const auto& node : event.nodes_off)
+    nodes_currently_off_[event.resource].erase(node);
+  system.job_scheduling_agent->set_num_compute_nodes_down(nodes_currently_off_[event.resource].size());
+  event.nodes_off.clear();
 }
 
 int ResourceSwitchingAgent::main()
 {
-  WRENCH_INFO("Resource Switching Agent starting");
+  TerminalOutput::setThisProcessLoggingColor(TerminalOutput::COLOR_RED);
+  WRENCH_INFO("Resource Switching Agent starting (%zu failure events)", failure_events_.size());
   schedule_events();
 
   while (true) {
     auto event = this->waitForNextEvent();
     if (auto timer_event = std::dynamic_pointer_cast<TimerEvent>(event)) {
       const std::string& message = timer_event->message;
-      auto turn_on               = message.rfind("turn_on_", 0) == 0;
-      std::string prefix         = turn_on ? "turn_on_" : "turn_off_";
-
-      // Remove prefix
-      auto rest = message.substr(prefix.length());
-
-      // Split the rest of message on "_f"
-      auto pos           = rest.find("_f");
-      auto resource_name = rest.substr(0, pos);
-      auto fraction      = std::stod(rest.substr(pos + 2));
-
-      if (resource_name.find("link") != std::string::npos) {
-        if (turn_on) {
-          WRENCH_INFO("Turning Link '%s' ON", resource_name.c_str());
-          // wrench::S4U_Simulation::turnOnLink(resource_name);
-        } else {
-          WRENCH_INFO("Turning Link '%s' OFF", resource_name.c_str());
-          // wrench::S4U_Simulation::turnOffLink(resource_name);
-        }
-      } else {
-        auto hostnames      = clusters_[resource_name];
-        auto nhosts_to_stop = static_cast<size_t>(std::ceil(hostnames.size() * fraction));
-        if (turn_on) {
-          WRENCH_INFO("Turning %d%% of HPC system '%s' ON", static_cast<int>(100 * fraction), resource_name.c_str());
-        } else {
-          WRENCH_INFO("Turning %d%% of HPC system '%s' OFF", static_cast<int>(100 * fraction), resource_name.c_str());
-        }
-        // for (const auto& name : hostnames) {
-        //   if (turn_on)
-        //     wrench::S4U_Simulation::turnOnHost(name);
-        //   else
-        //     wrench::S4U_Simulation::turnOffHost(name);
-        // }
-      }
+      if (message.rfind(OFF_PREFIX, 0) == 0)
+        turn_off(failure_events_.at(std::stoul(message.substr(OFF_PREFIX.size()))));
+      else if (message.rfind(ON_PREFIX, 0) == 0)
+        turn_on(failure_events_.at(std::stoul(message.substr(ON_PREFIX.size()))));
     }
   }
 

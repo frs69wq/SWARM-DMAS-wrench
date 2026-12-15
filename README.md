@@ -73,6 +73,27 @@ A JSOn file describing an experimental scenario is structured as follows:
 }
 ```
 
+The optional `hardware_failure_profile` parameter enables the resource switching agent. When it is absent or empty, no
+hardware failure is simulated. A profile is a JSON list of events:
+
+```json
+[
+    {"type": "cluster", "resource": "Andes", "fraction": 0.5, "off_time": 3600.0, "on_time": 36000.0},
+    {"type": "cluster", "resource": "Frontier", "fraction": 0.3, "off_time": 7200.0}
+]
+```
+
+At `off_time`, `ceil(fraction * #compute nodes)` nodes of the `resource` HPC system are shut down, using the
+`reclaimHosts()` feature of WRENCH batch compute services. They come back at `on_time` if given, and never otherwise.
+Shutting down nodes kills the jobs running on any of them and fails the queued (or later submitted) jobs that ask for
+more nodes than remain up. These jobs are `FAILED` in the results, with the corresponding `FailureCause` (and, for killed jobs, the
+actual start time and node list). The job scheduling agent of the system is notified right away: while nodes are down,
+the system description given to bidders and used by acceptance tests has `num_nodes` set to the number of nodes up, and
+an additional `num_nodes_down` field (the total number of nodes is their sum). Jobs that cannot fit on the nodes up are thus `REJECTED` with a specific
+`FailureCause`. Without any node down, bidders get exactly the same input as before. Nodes are
+picked deterministically, from the end of the node list, among those that are still up. `link` events are parsed but
+not simulated yet. See `experiments/test_node_failures.json` for a complete scenario.
+
 The optional `runtime_fraction_lower_bound` parameter (f_min, default 0.3) controls job runtimes. Each job j uses a
 fraction f_j, drawn uniformly in [f_min, 1) from its job id, and runs for
 `walltime / speedup + f_j * (walltime - walltime / speedup)`. The batch schedulers still see the requested walltime.

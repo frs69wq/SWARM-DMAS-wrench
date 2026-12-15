@@ -7,6 +7,7 @@
 #include "agents/HeartbeatMonitorAgent.h"
 #include "agents/JobLifecycleTrackerAgent.h"
 #include "agents/JobSchedulingAgent.h"
+#include "agents/ResourceSwitchingAgent.h"
 #include "agents/WorkloadCentralizedSubmissionAgent.h"
 #include "agents/WorkloadSubmissionAgent.h"
 #include "info/HPCSystemDescription.h"
@@ -68,7 +69,8 @@ int main(int argc, char** argv)
   }
   double heartbeat_period              = j["heartbeat_period"].get<double>();
   double heartbeat_expiration          = j["heartbeat_expiration"].get<double>();
-  std::string hardware_failure_profile = j["hardware_failure_profile"];
+  // Optional: when absent or empty, no hardware failure is simulated
+  std::string hardware_failure_profile = j.value("hardware_failure_profile", "");
   // Lower bound f_min of the fraction f_j of its scaled walltime used by each job (f_j is drawn uniformly in [f_min, 1))
   double runtime_fraction_lower_bound = j.value("runtime_fraction_lower_bound", 0.3);
   if (runtime_fraction_lower_bound < 0 || runtime_fraction_lower_bound >= 1) {
@@ -92,6 +94,8 @@ int main(int argc, char** argv)
   // Create the networks of job scheduling and hearbeat monitor agents
   std::vector<std::shared_ptr<wrench::JobSchedulingAgent>> job_scheduling_agent_network;
   std::vector<std::shared_ptr<wrench::HeartbeatMonitorAgent>> heartbeat_monitor_agent_network;
+  // HPC systems whose compute nodes can be shut down by the resource switching agent
+  std::map<std::string, wrench::ResourceSwitchingAgent::ManagedSystem> managed_systems;
   for (const auto& [system_name, host_list] : wrench::Simulation::getHostnameListByCluster()) {
     // Create the HPCSystemDescription
     auto system_description = HPCSystemDescription::create(system_name, host_list);
@@ -119,6 +123,8 @@ int main(int argc, char** argv)
     new_agent->set_job_lifecycle_tracker(job_lifecycle_tracker_agent);
     // Add the new agent to the network
     job_scheduling_agent_network.push_back(new_agent);
+    // Let the resource switching agent shut down compute nodes of this system (and notify its scheduling agent)
+    managed_systems[system_name] = {batch_service, compute_nodes, new_agent};
 
     // Instantiate a heartbeat monitor agent on the head node of this HPC system
     auto new_hb_agent = simulation->add(
@@ -139,6 +145,13 @@ int main(int argc, char** argv)
     for (const auto& dst : heartbeat_monitor_agent_network)
       if (src != dst)
         src->add_heartbeat_monitor_agent(dst);
+
+  // Instantiate a resource switching agent that replays the hardware failure profile, if any
+  if (!hardware_failure_profile.empty()) {
+    auto resource_switching_agent = simulation->add(
+        new wrench::ResourceSwitchingAgent("ASCR.doe.gov", managed_systems, hardware_failure_profile));
+    resource_switching_agent->setDaemonized(true);
+  }
 
   // Instantiate a workload submission agent that will generate jobs and assign jobs to scheduling agents
   if (centralized_submission) {
