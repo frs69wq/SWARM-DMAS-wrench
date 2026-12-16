@@ -1,0 +1,14 @@
+[
+    {
+      "type": "link",
+      "resource": "Aurora_link",
+      "off_time": 1000.0,
+      "on_time": 20000.0
+    },
+    {
+      "type": "link",
+      "resource": "ALCF_OLCF_link",
+      "off_time": 30000.0,
+      "on_time": 40000.0
+    }
+]

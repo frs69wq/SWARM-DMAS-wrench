@@ -84,6 +84,7 @@ public:
   }
 
   void set_scheduled_on(const std::string& hpc_system) { scheduled_on_ = hpc_system; }
+  const std::string& get_scheduled_on() const { return scheduled_on_; }
 
   void set_bids(const std::string& bids) { bids_ = bids; }
   void add_bid(double bid) { bids_.push_back(bid); }

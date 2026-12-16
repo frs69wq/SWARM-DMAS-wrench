@@ -16,6 +16,17 @@ void JobLifecycleTrackerAgent::processEventCustom(const std::shared_ptr<CustomEv
     auto event_type = message->get_event_type();
     auto sender     = message->get_sender();
     auto when       = message->get_when();
+
+    // Keep the first decision on a job only, and ignore the events of the other ones
+    if (event_type == JobLifecycleEventType::SCHEDULING || event_type == JobLifecycleEventType::REJECT) {
+      if (!decided_jobs_.insert(job_id).second) {
+        WRENCH_WARN("Job #%d was also decided on %s: ignored", job_id, sender.c_str());
+        num_duplicate_decisions_++;
+        return;
+      }
+    } else if (event_type != JobLifecycleEventType::SUBMISSION && sender != job_lifecycles_->at(pos)->get_scheduled_on())
+      return;
+
     switch (event_type) {
       case JobLifecycleEventType::SUBMISSION:
         // hack: using the bids part of the message to get the name of the system where the job has ben submitted
@@ -164,6 +175,8 @@ int JobLifecycleTrackerAgent::main()
   print_agg("TurnaroundTime", sum_tat, min_tat, max_tat, n_tat);
   std::cerr << "TieBreaks: " << n_tie_breaks << " of " << n_scheduled << " placements ("
             << (n_scheduled > 0 ? 100.0 * n_tie_breaks / n_scheduled : 0.0) << "%)\n";
+  if (num_duplicate_decisions_ > 0)
+    std::cerr << "DuplicateDecisions: " << num_duplicate_decisions_ << " (only the first one is accounted for)\n";
   // Only for bidders that report where their bids come from (LLM bidders); details with --log=swarm_dmas.thres:warning
   const auto& bid_sources = get_bid_source_stats();
   if (auto n_llm_calls = bid_sources.llm_bids + bid_sources.fallback_bids; n_llm_calls > 0)

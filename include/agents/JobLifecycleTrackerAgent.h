@@ -2,6 +2,7 @@
 #define JOB_LIFECYCLE_TRACKER_AGENT_H
 
 #include "info/JobLifecycle.h"
+#include <set>
 #include <wrench-dev.h>
 
 namespace wrench {
@@ -12,6 +13,9 @@ class JobLifecycleTrackerAgent : public ExecutionController {
   int num_completed_jobs_ = 0;
   int num_rejected_jobs_  = 0;
   int num_failed_jobs_    = 0;
+  // When inter-site links fail, agents may not all see the same bids, and two of them may decide on the same job
+  std::set<int> decided_jobs_;
+  int num_duplicate_decisions_ = 0;
 
   int main() override;
   void processEventCustom(const std::shared_ptr<CustomEvent>& event) override;

@@ -43,7 +43,14 @@
     - [ ] Add a sentence to the LLM prompt files (`prompts/`) explaining that `num_nodes` only counts the compute nodes that are up, and that `num_nodes_down` (only present when > 0) is the number of nodes currently shut down
   - [x] Record the start time and node list of jobs killed by a compute node shutdown
   - [ ] Resubmit killed jobs? (strategy to be defined)
-  - [ ] Turn links on and off
+  - [x] Turn inter-site links on and off (WRENCH link shutdown simulation, always enabled with 1024-byte control messages)
+    - [x] Heartbeats go through the network (1024 bytes) and are lost with the link; failures are notified once, recoveries too
+    - [x] Job scheduling agents wait for the bids of the agents they consider as healthy only, and decide on pending jobs when an agent is considered as failed
+    - [x] Single decider per job (the leader the job was submitted to), bids sent to all agents, decision broadcast and acknowledged by the winner
+    - [x] Takeover of the pending jobs of a failed leader by the first healthy agent in network order
+    - [x] The centralized submission agent only considers reachable systems, and selects another one if needed at dispatch time
+    - [ ] Avoid duplicate decisions when reachability is not transitive or agents disagree on the successor of a failed leader (currently detected and reported only): requires a true consensus protocol
+    - [ ] Jobs submitted to a failed job scheduling agent are lost and the simulation never ends
 
 ## FIXME
 - [x] gather all the command line arguments of a simulation run into a json file.

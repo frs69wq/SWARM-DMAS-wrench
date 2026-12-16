@@ -255,3 +255,11 @@ std::string get_node_list_as_string(const std::map<simgrid::s4u::Host*, std::tup
   }
   return node_list;
 }
+
+bool is_reachable(const simgrid::s4u::Host* src, const simgrid::s4u::Host* dst)
+{
+  // Like a sender that cannot open a connection: a host is reachable if all the links on the route are on
+  std::vector<simgrid::s4u::Link*> route;
+  src->route_to(dst, route, nullptr);
+  return std::all_of(route.begin(), route.end(), [](const simgrid::s4u::Link* link) { return link->is_on(); });
+}

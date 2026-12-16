@@ -23,15 +23,19 @@ public:
   /** @brief What the agent needs to know about an HPC system to shut down some of its nodes */
   struct ManagedSystem {
     std::shared_ptr<BatchComputeService> batch_compute_service;
+    std::string head_node;
     std::vector<std::string> compute_nodes;
     // Notified each time compute nodes are shut down or brought back, so that it can bid and decide accordingly
     std::shared_ptr<JobSchedulingAgent> job_scheduling_agent;
   };
 
   ResourceSwitchingAgent(const std::string& hostname, const std::map<std::string, ManagedSystem>& systems,
-                         const std::string& failure_profile)
-      : ExecutionController(hostname, "resource_switching_agent"), systems_(systems)
+                         const std::string& failure_profile, double max_failure_detection_time)
+      : ExecutionController(hostname, "resource_switching_agent")
+      , systems_(systems)
+      , max_failure_detection_time_(max_failure_detection_time)
   {
+    compute_inter_site_links(hostname);
     parse_failure_profile(failure_profile);
   }
 
@@ -52,6 +56,12 @@ private:
   std::vector<FailureEvent> failure_events_;
   // Compute nodes currently shut down, per HPC system (overlapping events cannot reclaim the same node twice)
   std::map<std::string, std::set<std::string>> nodes_currently_off_;
+  // Links that can be turned off: those between HPC systems (and the host of this agent), not inside an HPC system
+  std::set<std::string> inter_site_links_;
+  // A link must be off for longer than this for its failure to be detected through heartbeats
+  double max_failure_detection_time_;
+
+  void compute_inter_site_links(const std::string& hostname);
 
   void parse_failure_profile(const std::string& json_file);
   void schedule_events();

@@ -1,4 +1,5 @@
 #include <fstream>
+#include <algorithm>
 #include <filesystem>
 #include <iostream>
 #include <simgrid/s4u/Host.hpp>
@@ -13,6 +14,9 @@
 #include "info/HPCSystemDescription.h"
 #include "policies/CentralizedSchedulingPolicy.h"
 #include "policies/SchedulingPolicy.h"
+
+// Size (in bytes) of the control messages exchanged by WRENCH services
+constexpr int WRENCH_CONTROL_MESSAGE_SIZE = 1024;
 
 WRENCH_LOG_CATEGORY(swarm_dmas, "Log category for SWARM Distributed Multi-Agent Scheduling simulator");
 
@@ -80,7 +84,19 @@ int main(int argc, char** argv)
 
   // Initialize the simulation.
   auto simulation = wrench::Simulation::createSimulation();
-  simulation->init(&argc, argv);
+  // Always enable link shutdowns, with non-zero WRENCH control messages (a requirement of WRENCH). Messages then go
+  // through the network, so that runs with and without link failures are directly comparable (same message timings).
+  std::vector<std::string> args(argv, argv + argc);
+  if (std::find(args.begin(), args.end(), "--wrench-link-shutdown-simulation") == args.end())
+    args.emplace_back("--wrench-link-shutdown-simulation");
+  if (std::none_of(args.begin(), args.end(),
+                   [](const std::string& a) { return a.rfind("--wrench-default-control-message-size", 0) == 0; }))
+    args.emplace_back("--wrench-default-control-message-size=" + std::to_string(WRENCH_CONTROL_MESSAGE_SIZE));
+  std::vector<char*> wrench_argv;
+  for (auto& a : args)
+    wrench_argv.push_back(a.data());
+  int wrench_argc = static_cast<int>(wrench_argv.size());
+  simulation->init(&wrench_argc, wrench_argv.data());
   // Override WRENCH log formatting
   xbt_log_control_set("root.fmt=[%12.6r]%e[%43a]%e[%26h]%e%e%m%n");
 
@@ -124,14 +140,13 @@ int main(int argc, char** argv)
     // Add the new agent to the network
     job_scheduling_agent_network.push_back(new_agent);
     // Let the resource switching agent shut down compute nodes of this system (and notify its scheduling agent)
-    managed_systems[system_name] = {batch_service, compute_nodes, new_agent};
+    managed_systems[system_name] = {batch_service, head_node, compute_nodes, new_agent};
 
     // Instantiate a heartbeat monitor agent on the head node of this HPC system
     auto new_hb_agent = simulation->add(
         new wrench::HeartbeatMonitorAgent(head_node, new_agent, heartbeat_period, heartbeat_expiration));
     new_hb_agent->setDaemonized(true);
     // Attach the heartbeat monitor to the job scheduling agent
-    new_agent->set_heartbeat_monitor(new_hb_agent);
     // Add the new agent to the network
     heartbeat_monitor_agent_network.push_back(new_hb_agent);
   }
@@ -149,7 +164,8 @@ int main(int argc, char** argv)
   // Instantiate a resource switching agent that replays the hardware failure profile, if any
   if (!hardware_failure_profile.empty()) {
     auto resource_switching_agent = simulation->add(
-        new wrench::ResourceSwitchingAgent("ASCR.doe.gov", managed_systems, hardware_failure_profile));
+        new wrench::ResourceSwitchingAgent("ASCR.doe.gov", managed_systems, hardware_failure_profile,
+                                           heartbeat_period + heartbeat_expiration));
     resource_switching_agent->setDaemonized(true);
   }
 

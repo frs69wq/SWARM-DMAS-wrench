@@ -2,6 +2,7 @@
 #define JOB_SCHEDULING_AGENT_H
 
 #include <memory>
+#include <set>
 #include <wrench-dev.h>
 
 #include "info/HPCSystemDescription.h"
@@ -24,9 +25,25 @@ class JobSchedulingAgent : public ExecutionController {
   std::shared_ptr<BatchComputeService> batch_compute_service_;
   double runtime_fraction_lower_bound_;
   std::shared_ptr<JobLifecycleTrackerAgent> tracker_;
-  std::shared_ptr<HeartbeatMonitorAgent> heartbeat_monitor_;
 
   std::unordered_map<int, std::map<std::shared_ptr<JobSchedulingAgent>, std::pair<double, double>>> all_bids_;
+  // Jobs this agent knows of and that are not decided yet, with the agent deciding on each of them (its leader, or a
+  // successor if the leader failed). The bids of these jobs are kept by every agent, in case it has to take over.
+  std::unordered_map<int, std::shared_ptr<JobDescription>> pending_jobs_;
+  std::unordered_map<int, std::shared_ptr<JobSchedulingAgent>> job_deciders_;
+  std::set<int> decided_jobs_;
+  std::set<int> jobs_bid_on_;
+  // For the jobs this agent decides on: the agents whose bid is awaited
+  std::unordered_map<int, std::set<std::shared_ptr<JobSchedulingAgent>>> expected_bidders_;
+  // For the jobs this agent decided on: jobs awarded to another agent that did not acknowledge them yet
+  struct Award {
+    std::shared_ptr<JobSchedulingAgent> winner;
+    std::shared_ptr<JobDescription> job_description;
+    std::map<std::shared_ptr<JobSchedulingAgent>, std::pair<double, double>> bids;
+  };
+  std::unordered_map<int, Award> awarded_jobs_;
+  // Jobs this agent won (a decision can be received twice)
+  std::set<int> accepted_jobs_;
 
   // What is reported in the START event of a job, filled when the job is built and when it actually starts
   struct JobStartInfo {
@@ -45,6 +62,16 @@ class JobSchedulingAgent : public ExecutionController {
   void processEventTimer(const std::shared_ptr<wrench::TimerEvent>& event) override;
   void build_and_submit_job(int job_id, const std::shared_ptr<JobDescription>& job_description);
   void send_start_event(int job_id);
+  void bid_on_job(const std::shared_ptr<JobDescription>& job_description);
+  bool know_job(const std::shared_ptr<JobDescription>& job_description,
+                const std::shared_ptr<JobSchedulingAgent>& leader);
+  void forget_job(int job_id);
+  void handle_failed_agent(const std::shared_ptr<JobSchedulingAgent>& agent);
+  void try_to_decide(int job_id);
+  void decide(int job_id, const std::shared_ptr<JobDescription>& job_description,
+              const std::map<std::shared_ptr<JobSchedulingAgent>, std::pair<double, double>>& bids);
+  void accept_job(const std::shared_ptr<JobDescription>& job_description, const std::string& bids,
+                  size_t num_top_bids);
 
 public:
   JobSchedulingAgent(const std::string& hostname, const std::shared_ptr<HPCSystemDescription>& hpc_system_description,
@@ -70,7 +97,6 @@ public:
   const std::shared_ptr<BatchComputeService>& get_batch_compute_service() const { return batch_compute_service_; }
 
   void set_job_lifecycle_tracker(std::shared_ptr<JobLifecycleTrackerAgent> tracker) { tracker_ = tracker; }
-  void set_heartbeat_monitor(std::shared_ptr<HeartbeatMonitorAgent> monitor) { heartbeat_monitor_ = monitor; }
   void mark_agent_as_failed(std::shared_ptr<JobSchedulingAgent> agent);
   const std::string& get_hpc_system_name() const { return hpc_system_description_->get_name(); }
 };

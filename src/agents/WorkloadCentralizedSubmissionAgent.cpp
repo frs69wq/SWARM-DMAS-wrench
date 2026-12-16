@@ -29,6 +29,33 @@ int WorkloadCentralizedSubmissionAgent::main()
   };
   std::map<int, PendingDecision> pending_decisions;
 
+  // Select the best system for a job among those that can currently be reached (i.e., no inter-site link down)
+  auto decide = [this](const std::shared_ptr<JobDescription>& job, double now) {
+    std::vector<HPCSystemInfo> systems_info;
+    for (const auto& agent : job_scheduling_agents_) {
+      if (!is_reachable(this->getHost(), agent->getHost())) {
+        WRENCH_INFO("Job #%d: '%s' cannot be reached, it is not considered", job->get_job_id(),
+                    agent->get_hpc_system_name().c_str());
+        continue;
+      }
+      const auto& system_description = agent->get_hpc_system_description();
+      const auto& batch_service      = agent->get_batch_compute_service();
+      auto current_status = std::make_shared<HPCSystemStatus>(get_number_of_available_nodes_on(batch_service),
+                                                              get_job_start_time_estimate_on(job, batch_service),
+                                                              get_queue_length(batch_service));
+      systems_info.push_back({agent, system_description, current_status});
+    }
+
+    auto decision = scheduling_policy_->select_best_system(job, systems_info);
+    PendingDecision pending_dec;
+    pending_dec.target_agent  = decision.target_agent;
+    pending_dec.bids          = decision.bids;
+    pending_dec.num_top_bids  = decision.num_top_bids;
+    pending_dec.job_desc      = job;
+    pending_dec.dispatch_time = now + decision.decision_time;
+    return pending_dec;
+  };
+
   this->setTimer(jobs->at(0)->get_submission_time(), "arrival");
 
   while (next_job_to_submit < total_num_jobs || !pending_decisions.empty()) {
@@ -55,6 +82,14 @@ int WorkloadCentralizedSubmissionAgent::main()
           int job_id = it->first;
           auto decision = it->second;
 
+          if (decision.target_agent != nullptr && !is_reachable(this->getHost(), decision.target_agent->getHost())) {
+            // The selected system cannot be reached anymore: the job would be lost. Decide again.
+            WRENCH_INFO("Job #%d: '%s' cannot be reached anymore, selecting another system", job_id,
+                        decision.target_agent->get_hpc_system_name().c_str());
+            it->second = decide(decision.job_desc, now);
+            ++it;
+            continue;
+          }
           if (decision.target_agent == nullptr) {
             WRENCH_INFO("Job #%d cannot run on any system (all bids = 0)", job_id);
             tracker_->getCommPort()->dputMessage(
@@ -84,25 +119,7 @@ int WorkloadCentralizedSubmissionAgent::main()
         auto next_job = jobs->at(next_job_to_submit);
         int job_id = next_job->get_job_id();
 
-        std::vector<HPCSystemInfo> systems_info;
-        for (const auto& agent : job_scheduling_agents_) {
-          const auto& system_description = agent->get_hpc_system_description();
-          const auto& batch_service      = agent->get_batch_compute_service();
-          auto current_status = std::make_shared<HPCSystemStatus>(
-              get_number_of_available_nodes_on(batch_service),
-              get_job_start_time_estimate_on(next_job, batch_service),
-              get_queue_length(batch_service));
-          systems_info.push_back({agent, system_description, current_status});
-        }
-
-        auto decision = scheduling_policy_->select_best_system(next_job, systems_info);
-        PendingDecision pending_dec;
-        pending_dec.target_agent = decision.target_agent;
-        pending_dec.bids = decision.bids;
-        pending_dec.num_top_bids = decision.num_top_bids;
-        pending_dec.job_desc = next_job;
-        pending_dec.dispatch_time = now + decision.decision_time;
-        pending_decisions[job_id] = pending_dec;
+        pending_decisions[job_id] = decide(next_job, now);
 
         next_job_to_submit++;
       }

@@ -144,7 +144,7 @@
     </zoneRoute>
     <zoneRoute src="Crux" dst="Andes" 
                gw_src="crux-Crux_router.alcf.gov" gw_dst="andes-Andes_router.olcf.gov">
-      <link_ctn id="Aurora_link"/>
+      <link_ctn id="Crux_link"/>
       <link_ctn id="ALCF_OLCF_link"/>
       <link_ctn id="Andes_link"/>
     </zoneRoute>

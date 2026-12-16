@@ -91,8 +91,40 @@ actual start time and node list). The job scheduling agent of the system is noti
 the system description given to bidders and used by acceptance tests has `num_nodes` set to the number of nodes up, and
 an additional `num_nodes_down` field (the total number of nodes is their sum). Jobs that cannot fit on the nodes up are thus `REJECTED` with a specific
 `FailureCause`. Without any node down, bidders get exactly the same input as before. Nodes are
-picked deterministically, from the end of the node list, among those that are still up. `link` events are parsed but
-not simulated yet. See `experiments/test_node_failures.json` for a complete scenario.
+picked deterministically, from the end of the node list, among those that are still up. See
+`experiments/test_node_failures.json` for a complete scenario.
+
+A `link` event (no `fraction`) turns an inter-site link off at `off_time`, and back on at `on_time` if given. Only the
+links between HPC systems (and the host of the submission agents) can be turned off, e.g., `Aurora_link` or
+`ALCF_OLCF_link`, not those inside a cluster: losing a compute node is modeled by `cluster` events. The inter-site
+links of the platform are listed at startup with `--log=resource_switching_agent.t:info`. While a link is off:
+  - Messages that go through the network and cross it are lost: job descriptions and bids broadcast between job
+    scheduling agents, heartbeats, jobs dispatched by the centralized submission agent. 0-byte messages never go
+    through the network in SimGrid: initial (local) job submissions and job lifecycle tracking events always arrive.
+  - Heartbeat monitors detect that the agents across the link stopped sending heartbeats (after `heartbeat_expiration`
+    seconds), and notify their job scheduling agent. It stops waiting for the bids of these agents, and stops sending
+    them job descriptions. When heartbeats come back, these agents are considered again for the forthcoming jobs.
+  - The centralized submission agent only considers the systems it can reach, and selects another system if the one it
+    selected cannot be reached anymore when dispatching the job.
+
+In the decentralized mode, the agent a job is submitted to (its leader) is the only one that decides where the job
+runs. It broadcasts the job description to the agents it considers as healthy, which all bid on it. Bids are sent to
+all the agents, not only to the leader, so that another agent can take over the decision if the leader fails:
+  - The leader decides once it has the bids of all the agents it considers as healthy (agents detected as failed in the
+    meantime are not waited for), and broadcasts its decision. The winner acknowledges it.
+  - When an agent detects that the leader of a pending job failed, the first healthy agent in the network order (as
+    seen by this agent) takes over, waits for the bids it can still get, and decides.
+  - If the winner fails before acknowledging, the decider removes its bid and decides again.
+  - A system that is cut off from all the others thus places the jobs submitted to it by itself.
+
+A link must be off for longer than `heartbeat_period + heartbeat_expiration`, otherwise lost bids could go unnoticed.
+Simulating link failures requires the `--wrench-link-shutdown-simulation` flag of WRENCH, and non-zero WRENCH control
+messages (`--wrench-default-control-message-size`, 1024 bytes by default). Both are always set, so that runs with and
+without link failures are directly comparable. This protocol is not a consensus: an agent cannot distinguish a failed
+agent from one it cannot reach. When reachability is not transitive (e.g., `ALCF_OLCF_link` down), two agents may thus
+take over the same job, or disagree on who the successor is, and both decide to run it. Only the first decision is
+accounted for, and the run summary reports `DuplicateDecisions`. Jobs submitted to a failed agent are lost. See
+`experiments/test_link_failures.json` for a complete scenario.
 
 The optional `runtime_fraction_lower_bound` parameter (f_min, default 0.3) controls job runtimes. Each job j uses a
 fraction f_j, drawn uniformly in [f_min, 1) from its job id, and runs for
