@@ -22,6 +22,7 @@ Then, to compute a bid for JOB on SYSTEM, consider:
 
 2. Resource availability
    - Consider current_num_available_nodes AND overall system utilization. 
+   - SYSTEM's 'num_nodes' only counts the compute nodes that are up. When present, 'num_nodes_down' is the number of compute nodes currently shut down (e.g., after a hardware failure), which cannot run any job.
    
 3. Projected resource consumption
    - Estimate how much of the SYSTEM's capacity JOB would consume.

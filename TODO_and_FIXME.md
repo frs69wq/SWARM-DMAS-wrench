@@ -40,7 +40,7 @@
 - [ ] Add a resource switching agent that can turn hardware resources on and off
   - [x] Shut down (and bring back) a fraction of the compute nodes of an HPC system with WRENCH `reclaimHosts()`/`releaseHosts()`
   - [x] Make bidding aware of shut down nodes: bidders, acceptance tests, and the centralized policy see a description whose `num_nodes` only counts the nodes that are up (plus `num_nodes_down` when > 0, the total being their sum)
-    - [ ] Add a sentence to the LLM prompt files (`prompts/`) explaining that `num_nodes` only counts the compute nodes that are up, and that `num_nodes_down` (only present when > 0) is the number of nodes currently shut down
+    - [x] Add a sentence to the LLM prompt files (`prompts/`) explaining that `num_nodes` only counts the compute nodes that are up, and that `num_nodes_down` (only present when > 0) is the number of nodes currently shut down
   - [x] Record the start time and node list of jobs killed by a compute node shutdown
   - [ ] Resubmit killed jobs? (strategy to be defined)
   - [x] Turn inter-site links on and off (WRENCH link shutdown simulation, always enabled with 1024-byte control messages)
