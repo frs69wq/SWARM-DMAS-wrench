@@ -57,9 +57,11 @@ All routes are symmetric. Local child-to-child routes keep their original
 paths. Top-level physical WAN links and routes are unchanged. No pair-specific
 virtual WAN resources, extra hosts, or extra disks are created.
 
-Routing through a gateway placed in a child zone needs a SimGrid that includes
-the corresponding fix to `NetZoneImpl::get_global_route_with_netzones`: SimGrid
-4.1.1 crashes on the first route between two facilities. Host-to-host route
+Routing through a gateway placed in a child zone needs SimGrid master (commit
+17c1e51725 or later), which fixes `NetZoneImpl::get_global_route_with_netzones`
+for that case. With SimGrid 4.1.1, computing the first route between two
+facilities fails with the assertion `No default gateway has been defined for
+NetZone ...`. Host-to-host route
 tests check link order, link object identity, and latency in both directions.
 
 ## Build and check
