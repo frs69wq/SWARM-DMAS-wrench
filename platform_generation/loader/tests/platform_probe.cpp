@@ -142,8 +142,9 @@ int main(int argc, char** argv) {
           local[{route["src"],route["dst"]}]=path;
           std::reverse(path.begin(),path.end());local[{route["dst"],route["src"]}]=path;
         }
-        for (const auto& route:facility["wan_gateway"]["routes"])
-          gateway[route["zone"]]=route["links"].get<std::vector<std::string>>();
+        const std::string gateway_zone=facility["gateway_zone"];
+        for (const auto& route:facility["routes"])
+          if (route["dst"]==gateway_zone) gateway[route["src"]]=route["links"].get<std::vector<std::string>>();
       }
       for (const auto& route:config["routes"]) {
         auto path=route["links"].get<std::vector<std::string>>();

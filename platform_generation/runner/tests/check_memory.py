@@ -77,13 +77,16 @@ def main():
             resource = (bad["facilities"][0]["clusters"][0]["node"] if target == "node"
                         else bad["facilities"][0]["storage_systems"][0])
             resource[key] = invalid
-            load(bad, f"invalid-{target}-{index}", f"{key} must be a positive integer GB")
-    for key, value, message in (("memory_amount_in_gb", "999", "must match node.memory_gb"),
-                                ("memory_amount_in_gb", 512, "must be a string")):
+            load(bad, f"invalid-{target}-{index}", f"{key} must be a positive integer (GB)")
+    # The loader only requires string properties; SWARM's memory metadata check compares
+    # memory_amount_in_gb with node.memory_gb once WRENCH has loaded the platform.
+    for key, value, message, stage in (
+            ("memory_amount_in_gb", "999", "memory/identity properties disagree", "memory-metadata"),
+            ("memory_amount_in_gb", 512, "must be a string", "instantiate-platform")):
         bad = copy.deepcopy(platform)
         compute = next(z for z in bad["facilities"][0]["clusters"] if z["properties"]["role"] == "compute")
         compute["properties"][key] = value
-        load(bad, "invalid-property-" + str(value), message)
+        load(bad, "invalid-property-" + str(value), message, stage)
     bad = copy.deepcopy(platform)
     bad["facilities"][0]["clusters"][0]["properties"] = []
     load(bad, "invalid-properties-object", "properties must be an object")

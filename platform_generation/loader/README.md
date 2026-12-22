@@ -1,75 +1,66 @@
-# Repository-local JSON platform loader
+# JSON platform loader
 
-This loader adds explicit WAN gateway attachments to the existing JSON loader.
-The external loader repository is read-only input; no build writes there.
+This directory builds the JSON platform loader of
+[NRTWsim-platform-generator](https://github.com/frs69wq/NRTWsim-platform-generator)
+as `libswarm_platform.so`, together with the SWARM integration checks below.
 
 ## Source provenance
 
-`json_platform_loader.cpp` was copied from
-https://github.com/frs69wq/SimGrid-JSON-platform-loader at commit
-`a44eb704c0d843afb0eed1de8292b3e2835d833c`.
-The original file's SHA-256 is
-`85876c140399923b872000477adae361abbddf121163fbed46b262608c41e99e`.
+`json_platform_loader.cpp` is a verbatim copy of the loader in
+`~/ORNL/NRTWsim-platform-generator`, including its not yet committed host memory,
+cluster properties, name checks, and gateway zone changes. Once these changes are
+committed upstream, record the commit here and keep the file identical to it.
 Its copyright notices are retained and its LGPL 2.1 license is in
-`COPYING.LESSER`. Local changes add `FacilityZone.hpp`, consume gateway
-descriptions, and reject unsupported extension versions and missing references.
-The local loader also exports `swarm_storage_bindings_v1()` from
-`StorageBindings.hpp`. It records the existing filesystem, storage, and mount
-objects at partition creation for the [WRENCH compatibility integration](../compat/wrench/README.md).
-This interface adds no simulated resources and keeps the loader independent of
-WRENCH; standalone Inspector and SimGrid checks use the same loader as before.
+`COPYING.LESSER`.
 
 ## RAM and cluster properties
 
 `clusters[].node.memory_gb` and `storage_systems[].server_memory_gb` optionally
-set host RAM. Values are positive integer decimal GB within `INT_MAX`. The
-loader sets the WRENCH-recognized host property `mem`, for example `256GB`.
-Documents without RAM keep their previous behavior; the population generator
-requires explicit RAM in all current profiles.
+set host RAM, as positive integer decimal GB. The loader sets the
+WRENCH-recognized host property `mem`, for example `256GB`. Documents without
+RAM keep their previous behavior; the population generator requires explicit
+RAM in all current profiles.
 
 `clusters[].properties` is an optional object of string values applied to the
-actual cluster zone. When `memory_amount_in_gb` is present, it must equal
-`node.memory_gb` as a canonical integer string. Generated compute zones use this
-property for memory per compute node. Role/site/cluster identity properties
-are kept separate from host RAM. See the parent README for units and scope.
+cluster zone. Generated compute zones use `memory_amount_in_gb` for memory per
+compute node. The runner's memory metadata check verifies that it equals
+`node.memory_gb`. Role/site/cluster identity properties are kept separate from
+host RAM. See the parent README for units and scope.
 
-## Gateway schema
+## Gateway zones
 
-The generated document sets `swarm_platform_schema_version` to `1`. A facility
-with a gateway contains, for example:
+A facility with WAN access names a gateway zone, and reaches it through ordinary
+routes, for example:
 
 ```json
-"wan_gateway": {
-  "name": "ATLA_router",
-  "attachment_zone": "facility_ATLA_control",
-  "access_link": "local_ATLA_wan_access",
-  "routes": [
-    {"zone": "facility_ATLA_control", "links": ["local_ATLA_wan_access"]}
-  ]
-}
+"gateway_zone": "facility_ATLA_gateway",
+"routes": [
+  {"src": "facility_ATLA_control", "dst": "facility_ATLA_gateway",
+   "links": ["local_ATLA_wan_access"]},
+  {"src": "cluster_ATLA_small_1_compute", "dst": "facility_ATLA_gateway",
+   "links": ["local_ATLA_cluster_ATLA_small_1_management_cluster_ATLA_small_1_compute",
+             "local_ATLA_facility_ATLA_control_cluster_ATLA_small_1_management",
+             "local_ATLA_wan_access"]}
+]
 ```
 
-The example shows one route; the actual array must include exactly one route
-from each immediate child zone to the facility router. Each route lists the
-existing local path to the attachment zone followed by the shared access link.
-That link is defined once in the facility's `links`, with configurable bandwidth
-and latency. The attachment zone is a network junction; traffic does not execute
-on the control host or involve its facility agent.
+The loader creates the gateway zone as a child of the facility, places the
+facility router (`<facility>_router`) in it, and makes that router the
+facility's gateway, as `g5k.xml` does in SimGrid's examples. Each route lists
+the local path to the control-host zone followed by the shared access link,
+defined once in the facility's `links`. The control-host zone is a network
+junction; traffic does not execute on the control host or involve its facility
+agent. Loading fails if a facility zone has no route to the gateway zone, or if
+the gateway zone name is already used.
 
 All routes are symmetric. Local child-to-child routes keep their original
 paths. Top-level physical WAN links and routes are unchanged. No pair-specific
 virtual WAN resources, extra hosts, or extra disks are created.
 
-The upstream Full routing implementation rejects mixed child-zone/router
-endpoints. `FacilityZone` supplies an explicit route table for those endpoints,
-using the installed SimGrid routing extension API. It also handles the upward
-link-order convention of SimGrid 4.1. This is tested with SimGrid 4.1.1; other
-versions need validation. Host-to-host route tests check link order, link object
-identity, and latency in both directions. No SimGrid library is modified.
-
-Legacy documents without `wan_gateway` still use the upstream Full routing
-behavior. The upstream loader ignores the new fields and cannot provide WAN
-connectivity for this schema; use this repository's library for gateway files.
+Routing through a gateway placed in a child zone needs a SimGrid that includes
+the corresponding fix to `NetZoneImpl::get_global_route_with_netzones`: SimGrid
+4.1.1 crashes on the first route between two facilities. Host-to-host route
+tests check link order, link object identity, and latency in both directions.
 
 ## Build and check
 
@@ -94,7 +85,7 @@ The full 27-facility fixture is selected by `SWARM_FULL_TEST_PLATFORM`.
 
 Each fixture receives the resource audit, all directed host-route checks,
 round-trip transfers, remote filesystem I/O, separate-client file sharing,
-and malformed-schema checks. The multi-hop fixture additionally checks two
+and malformed gateway checks. The multi-hop fixture additionally checks two
 independent flows sharing the unchanged 40 Gbps CLEM/WASH physical link.
 Both flows reference that same link object, and slower completion plus bounded
 aggregate bandwidth confirms actual contention. Payload byte counts are
@@ -139,9 +130,9 @@ PLATFORM_CONFIG="$PWD/platform_generation/generated/two_facilities/fabric_platfo
   --show_hosts --show_disks --show_links --show_routes all
 ```
 
-On Linux the loader is linked with `NODELETE`, keeping its routing implementation
-and FSMod mapped through engine cleanup. Unlike the external loader, this build
-does not require FSMod preloading in the Inspector. The integration probe links
+On Linux the loader is linked with `NODELETE`, keeping its code and FSMod mapped
+through engine cleanup. Unlike the NRTWsim build, this build does not require
+FSMod preloading in the Inspector. The integration probe links
 FSMod directly. Client filesystem tests resolve handles from storage zones by
 stable ID: actor-local filesystem discovery remains unchanged. I/O checks model
 byte counts and occupancy, not real file contents or SWARM agent deployment.

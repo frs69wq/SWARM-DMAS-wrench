@@ -1,12 +1,12 @@
 {
   "available_physical_link_count": 33,
   "default_bandwidth_gbps": 100.0,
-  "default_latency_ms": 10.0,
+  "default_latency_ms": null,
   "disconnected_pairs": [],
   "facility_count": 27,
-  "generated_at_utc": "2026-11-09T21:21:40.972569+00:00",
+  "generated_at_utc": "2026-12-21T14:11:54.472158+00:00",
   "included_physical_link_count": 33,
-  "latency_override_count": 0,
+  "latency_override_count": 6,
   "latency_sources": {
     "fabric_ATLA_DALL": {
       "eligible_measurements": [
@@ -58,8 +58,9 @@
       "type": "measured_estimate"
     },
     "fabric_ATLA_STAR": {
-      "latency_ms": 10.0,
-      "type": "explicit_fallback"
+      "latency_ms": 7.844,
+      "override_key": "ATLA__STAR",
+      "type": "explicit_override"
     },
     "fabric_ATLA_WASH": {
       "eligible_measurements": [
@@ -167,8 +168,9 @@
       "type": "measured_estimate"
     },
     "fabric_EDUKY_STAR": {
-      "latency_ms": 10.0,
-      "type": "explicit_fallback"
+      "latency_ms": 4.407,
+      "override_key": "EDUKY__STAR",
+      "type": "explicit_override"
     },
     "fabric_GATECH_WASH": {
       "eligible_measurements": [
@@ -430,8 +432,9 @@
       "type": "measured_estimate"
     },
     "fabric_MASS_NEWY": {
-      "latency_ms": 10.0,
-      "type": "explicit_fallback"
+      "latency_ms": 1.57,
+      "override_key": "MASS__NEWY",
+      "type": "explicit_override"
     },
     "fabric_MAX_WASH": {
       "eligible_measurements": [
@@ -616,8 +619,9 @@
       "type": "measured_estimate"
     },
     "fabric_SALT_SEAT": {
-      "latency_ms": 10.0,
-      "type": "explicit_fallback"
+      "latency_ms": 8.828,
+      "override_key": "SALT__SEAT",
+      "type": "explicit_override"
     },
     "fabric_SALT_STAR": {
       "eligible_measurements": [
@@ -662,12 +666,14 @@
       "type": "measured_estimate"
     },
     "fabric_STAR_TACC": {
-      "latency_ms": 10.0,
-      "type": "explicit_fallback"
+      "latency_ms": 12.327,
+      "override_key": "STAR__TACC",
+      "type": "explicit_override"
     },
     "fabric_STAR_WASH": {
-      "latency_ms": 10.0,
-      "type": "explicit_fallback"
+      "latency_ms": 8.45,
+      "override_key": "STAR__WASH",
+      "type": "explicit_override"
     }
   },
   "link_name_map": {
@@ -706,14 +712,7 @@
     "STAR__WASH": "fabric_STAR_WASH"
   },
   "links_using_fallback_bandwidth": [],
-  "links_using_fallback_latency": [
-    "ATLA__STAR",
-    "EDUKY__STAR",
-    "MASS__NEWY",
-    "SALT__SEAT",
-    "STAR__TACC",
-    "STAR__WASH"
-  ],
+  "links_using_fallback_latency": [],
   "links_without_direct_measurement": [
     "ATLA__STAR",
     "EDUKY__STAR",
@@ -755,10 +754,9 @@
     "WASH"
   ],
   "skipped_links": [],
-  "source": "/home/ccb/ccb/Projects/SWARM-DMAS-wrench-system-extension/platform_generation/fabric_data/us_topology.json",
+  "source": "platform_generation/fabric_data/us_topology.json",
   "transit_sites": [],
   "warnings": [
-    "No eligible direct latency measurement for physical link(s): ATLA__STAR, EDUKY__STAR, MASS__NEWY, SALT__SEAT, STAR__TACC, STAR__WASH.",
-    "Using the explicitly supplied 10 ms fallback for physical link(s): ATLA__STAR, EDUKY__STAR, MASS__NEWY, SALT__SEAT, STAR__TACC, STAR__WASH."
+    "No eligible direct latency measurement for physical link(s): ATLA__STAR, EDUKY__STAR, MASS__NEWY, SALT__SEAT, STAR__TACC, STAR__WASH."
   ]
 }

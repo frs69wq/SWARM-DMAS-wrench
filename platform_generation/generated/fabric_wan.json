@@ -205,7 +205,7 @@
     {
       "name": "fabric_ATLA_STAR",
       "bandwidth": "100Gbps",
-      "latency": "10ms"
+      "latency": "7.844ms"
     },
     {
       "name": "fabric_ATLA_WASH",
@@ -230,7 +230,7 @@
     {
       "name": "fabric_EDUKY_STAR",
       "bandwidth": "10Gbps",
-      "latency": "10ms"
+      "latency": "4.407ms"
     },
     {
       "name": "fabric_GATECH_WASH",
@@ -290,7 +290,7 @@
     {
       "name": "fabric_MASS_NEWY",
       "bandwidth": "100Gbps",
-      "latency": "10ms"
+      "latency": "1.57ms"
     },
     {
       "name": "fabric_MAX_WASH",
@@ -335,7 +335,7 @@
     {
       "name": "fabric_SALT_SEAT",
       "bandwidth": "100Gbps",
-      "latency": "10ms"
+      "latency": "8.828ms"
     },
     {
       "name": "fabric_SALT_STAR",
@@ -350,12 +350,12 @@
     {
       "name": "fabric_STAR_TACC",
       "bandwidth": "10Gbps",
-      "latency": "10ms"
+      "latency": "12.327ms"
     },
     {
       "name": "fabric_STAR_WASH",
       "bandwidth": "100Gbps",
-      "latency": "10ms"
+      "latency": "8.45ms"
     }
   ],
   "routes": [

@@ -90,7 +90,7 @@
             "memory_amount_in_gb": "256"
           },
           "node": {
-            "speed": "10Tf",
+            "speed": "156.25Gf",
             "cores": 64,
             "memory_gb": 256,
             "private_link": {
@@ -112,27 +112,27 @@
         {
           "name": "local_ATLA_cluster_ATLA_small_1_management_cluster_ATLA_small_1_compute",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_ATLA_cluster_ATLA_small_1_management_cluster_ATLA_small_1_scratch",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_ATLA_facility_ATLA_control_cluster_ATLA_small_1_management",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_ATLA_facility_ATLA_control_facility_ATLA_shared",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_ATLA_wan_access",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         }
       ],
       "routes": [
@@ -213,51 +213,50 @@
           "links": [
             "local_ATLA_facility_ATLA_control_facility_ATLA_shared"
           ]
+        },
+        {
+          "src": "cluster_ATLA_small_1_compute",
+          "dst": "facility_ATLA_gateway",
+          "links": [
+            "local_ATLA_cluster_ATLA_small_1_management_cluster_ATLA_small_1_compute",
+            "local_ATLA_facility_ATLA_control_cluster_ATLA_small_1_management",
+            "local_ATLA_wan_access"
+          ]
+        },
+        {
+          "src": "cluster_ATLA_small_1_management",
+          "dst": "facility_ATLA_gateway",
+          "links": [
+            "local_ATLA_facility_ATLA_control_cluster_ATLA_small_1_management",
+            "local_ATLA_wan_access"
+          ]
+        },
+        {
+          "src": "cluster_ATLA_small_1_scratch",
+          "dst": "facility_ATLA_gateway",
+          "links": [
+            "local_ATLA_cluster_ATLA_small_1_management_cluster_ATLA_small_1_scratch",
+            "local_ATLA_facility_ATLA_control_cluster_ATLA_small_1_management",
+            "local_ATLA_wan_access"
+          ]
+        },
+        {
+          "src": "facility_ATLA_control",
+          "dst": "facility_ATLA_gateway",
+          "links": [
+            "local_ATLA_wan_access"
+          ]
+        },
+        {
+          "src": "facility_ATLA_shared",
+          "dst": "facility_ATLA_gateway",
+          "links": [
+            "local_ATLA_facility_ATLA_control_facility_ATLA_shared",
+            "local_ATLA_wan_access"
+          ]
         }
       ],
-      "wan_gateway": {
-        "name": "ATLA_router",
-        "attachment_zone": "facility_ATLA_control",
-        "access_link": "local_ATLA_wan_access",
-        "routes": [
-          {
-            "zone": "cluster_ATLA_small_1_compute",
-            "links": [
-              "local_ATLA_cluster_ATLA_small_1_management_cluster_ATLA_small_1_compute",
-              "local_ATLA_facility_ATLA_control_cluster_ATLA_small_1_management",
-              "local_ATLA_wan_access"
-            ]
-          },
-          {
-            "zone": "cluster_ATLA_small_1_management",
-            "links": [
-              "local_ATLA_facility_ATLA_control_cluster_ATLA_small_1_management",
-              "local_ATLA_wan_access"
-            ]
-          },
-          {
-            "zone": "cluster_ATLA_small_1_scratch",
-            "links": [
-              "local_ATLA_cluster_ATLA_small_1_management_cluster_ATLA_small_1_scratch",
-              "local_ATLA_facility_ATLA_control_cluster_ATLA_small_1_management",
-              "local_ATLA_wan_access"
-            ]
-          },
-          {
-            "zone": "facility_ATLA_control",
-            "links": [
-              "local_ATLA_wan_access"
-            ]
-          },
-          {
-            "zone": "facility_ATLA_shared",
-            "links": [
-              "local_ATLA_facility_ATLA_control_facility_ATLA_shared",
-              "local_ATLA_wan_access"
-            ]
-          }
-        ]
-      }
+      "gateway_zone": "facility_ATLA_gateway"
     },
     {
       "name": "CLEM",
@@ -349,7 +348,7 @@
             "memory_amount_in_gb": "256"
           },
           "node": {
-            "speed": "10Tf",
+            "speed": "156.25Gf",
             "cores": 64,
             "memory_gb": 256,
             "private_link": {
@@ -371,27 +370,27 @@
         {
           "name": "local_CLEM_cluster_CLEM_small_1_management_cluster_CLEM_small_1_compute",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_CLEM_cluster_CLEM_small_1_management_cluster_CLEM_small_1_scratch",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_CLEM_facility_CLEM_control_cluster_CLEM_small_1_management",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_CLEM_facility_CLEM_control_facility_CLEM_shared",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_CLEM_wan_access",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         }
       ],
       "routes": [
@@ -472,51 +471,50 @@
           "links": [
             "local_CLEM_facility_CLEM_control_facility_CLEM_shared"
           ]
+        },
+        {
+          "src": "cluster_CLEM_small_1_compute",
+          "dst": "facility_CLEM_gateway",
+          "links": [
+            "local_CLEM_cluster_CLEM_small_1_management_cluster_CLEM_small_1_compute",
+            "local_CLEM_facility_CLEM_control_cluster_CLEM_small_1_management",
+            "local_CLEM_wan_access"
+          ]
+        },
+        {
+          "src": "cluster_CLEM_small_1_management",
+          "dst": "facility_CLEM_gateway",
+          "links": [
+            "local_CLEM_facility_CLEM_control_cluster_CLEM_small_1_management",
+            "local_CLEM_wan_access"
+          ]
+        },
+        {
+          "src": "cluster_CLEM_small_1_scratch",
+          "dst": "facility_CLEM_gateway",
+          "links": [
+            "local_CLEM_cluster_CLEM_small_1_management_cluster_CLEM_small_1_scratch",
+            "local_CLEM_facility_CLEM_control_cluster_CLEM_small_1_management",
+            "local_CLEM_wan_access"
+          ]
+        },
+        {
+          "src": "facility_CLEM_control",
+          "dst": "facility_CLEM_gateway",
+          "links": [
+            "local_CLEM_wan_access"
+          ]
+        },
+        {
+          "src": "facility_CLEM_shared",
+          "dst": "facility_CLEM_gateway",
+          "links": [
+            "local_CLEM_facility_CLEM_control_facility_CLEM_shared",
+            "local_CLEM_wan_access"
+          ]
         }
       ],
-      "wan_gateway": {
-        "name": "CLEM_router",
-        "attachment_zone": "facility_CLEM_control",
-        "access_link": "local_CLEM_wan_access",
-        "routes": [
-          {
-            "zone": "cluster_CLEM_small_1_compute",
-            "links": [
-              "local_CLEM_cluster_CLEM_small_1_management_cluster_CLEM_small_1_compute",
-              "local_CLEM_facility_CLEM_control_cluster_CLEM_small_1_management",
-              "local_CLEM_wan_access"
-            ]
-          },
-          {
-            "zone": "cluster_CLEM_small_1_management",
-            "links": [
-              "local_CLEM_facility_CLEM_control_cluster_CLEM_small_1_management",
-              "local_CLEM_wan_access"
-            ]
-          },
-          {
-            "zone": "cluster_CLEM_small_1_scratch",
-            "links": [
-              "local_CLEM_cluster_CLEM_small_1_management_cluster_CLEM_small_1_scratch",
-              "local_CLEM_facility_CLEM_control_cluster_CLEM_small_1_management",
-              "local_CLEM_wan_access"
-            ]
-          },
-          {
-            "zone": "facility_CLEM_control",
-            "links": [
-              "local_CLEM_wan_access"
-            ]
-          },
-          {
-            "zone": "facility_CLEM_shared",
-            "links": [
-              "local_CLEM_facility_CLEM_control_facility_CLEM_shared",
-              "local_CLEM_wan_access"
-            ]
-          }
-        ]
-      }
+      "gateway_zone": "facility_CLEM_gateway"
     },
     {
       "name": "DALL",
@@ -608,7 +606,7 @@
             "memory_amount_in_gb": "256"
           },
           "node": {
-            "speed": "10Tf",
+            "speed": "156.25Gf",
             "cores": 64,
             "memory_gb": 256,
             "private_link": {
@@ -630,27 +628,27 @@
         {
           "name": "local_DALL_cluster_DALL_small_1_management_cluster_DALL_small_1_compute",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_DALL_cluster_DALL_small_1_management_cluster_DALL_small_1_scratch",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_DALL_facility_DALL_control_cluster_DALL_small_1_management",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_DALL_facility_DALL_control_facility_DALL_shared",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_DALL_wan_access",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         }
       ],
       "routes": [
@@ -731,51 +729,50 @@
           "links": [
             "local_DALL_facility_DALL_control_facility_DALL_shared"
           ]
+        },
+        {
+          "src": "cluster_DALL_small_1_compute",
+          "dst": "facility_DALL_gateway",
+          "links": [
+            "local_DALL_cluster_DALL_small_1_management_cluster_DALL_small_1_compute",
+            "local_DALL_facility_DALL_control_cluster_DALL_small_1_management",
+            "local_DALL_wan_access"
+          ]
+        },
+        {
+          "src": "cluster_DALL_small_1_management",
+          "dst": "facility_DALL_gateway",
+          "links": [
+            "local_DALL_facility_DALL_control_cluster_DALL_small_1_management",
+            "local_DALL_wan_access"
+          ]
+        },
+        {
+          "src": "cluster_DALL_small_1_scratch",
+          "dst": "facility_DALL_gateway",
+          "links": [
+            "local_DALL_cluster_DALL_small_1_management_cluster_DALL_small_1_scratch",
+            "local_DALL_facility_DALL_control_cluster_DALL_small_1_management",
+            "local_DALL_wan_access"
+          ]
+        },
+        {
+          "src": "facility_DALL_control",
+          "dst": "facility_DALL_gateway",
+          "links": [
+            "local_DALL_wan_access"
+          ]
+        },
+        {
+          "src": "facility_DALL_shared",
+          "dst": "facility_DALL_gateway",
+          "links": [
+            "local_DALL_facility_DALL_control_facility_DALL_shared",
+            "local_DALL_wan_access"
+          ]
         }
       ],
-      "wan_gateway": {
-        "name": "DALL_router",
-        "attachment_zone": "facility_DALL_control",
-        "access_link": "local_DALL_wan_access",
-        "routes": [
-          {
-            "zone": "cluster_DALL_small_1_compute",
-            "links": [
-              "local_DALL_cluster_DALL_small_1_management_cluster_DALL_small_1_compute",
-              "local_DALL_facility_DALL_control_cluster_DALL_small_1_management",
-              "local_DALL_wan_access"
-            ]
-          },
-          {
-            "zone": "cluster_DALL_small_1_management",
-            "links": [
-              "local_DALL_facility_DALL_control_cluster_DALL_small_1_management",
-              "local_DALL_wan_access"
-            ]
-          },
-          {
-            "zone": "cluster_DALL_small_1_scratch",
-            "links": [
-              "local_DALL_cluster_DALL_small_1_management_cluster_DALL_small_1_scratch",
-              "local_DALL_facility_DALL_control_cluster_DALL_small_1_management",
-              "local_DALL_wan_access"
-            ]
-          },
-          {
-            "zone": "facility_DALL_control",
-            "links": [
-              "local_DALL_wan_access"
-            ]
-          },
-          {
-            "zone": "facility_DALL_shared",
-            "links": [
-              "local_DALL_facility_DALL_control_facility_DALL_shared",
-              "local_DALL_wan_access"
-            ]
-          }
-        ]
-      }
+      "gateway_zone": "facility_DALL_gateway"
     },
     {
       "name": "EDUKY",
@@ -867,7 +864,7 @@
             "memory_amount_in_gb": "256"
           },
           "node": {
-            "speed": "10Tf",
+            "speed": "156.25Gf",
             "cores": 64,
             "memory_gb": 256,
             "private_link": {
@@ -889,27 +886,27 @@
         {
           "name": "local_EDUKY_cluster_EDUKY_small_1_management_cluster_EDUKY_small_1_compute",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_EDUKY_cluster_EDUKY_small_1_management_cluster_EDUKY_small_1_scratch",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_EDUKY_facility_EDUKY_control_cluster_EDUKY_small_1_management",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_EDUKY_facility_EDUKY_control_facility_EDUKY_shared",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_EDUKY_wan_access",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         }
       ],
       "routes": [
@@ -990,51 +987,50 @@
           "links": [
             "local_EDUKY_facility_EDUKY_control_facility_EDUKY_shared"
           ]
+        },
+        {
+          "src": "cluster_EDUKY_small_1_compute",
+          "dst": "facility_EDUKY_gateway",
+          "links": [
+            "local_EDUKY_cluster_EDUKY_small_1_management_cluster_EDUKY_small_1_compute",
+            "local_EDUKY_facility_EDUKY_control_cluster_EDUKY_small_1_management",
+            "local_EDUKY_wan_access"
+          ]
+        },
+        {
+          "src": "cluster_EDUKY_small_1_management",
+          "dst": "facility_EDUKY_gateway",
+          "links": [
+            "local_EDUKY_facility_EDUKY_control_cluster_EDUKY_small_1_management",
+            "local_EDUKY_wan_access"
+          ]
+        },
+        {
+          "src": "cluster_EDUKY_small_1_scratch",
+          "dst": "facility_EDUKY_gateway",
+          "links": [
+            "local_EDUKY_cluster_EDUKY_small_1_management_cluster_EDUKY_small_1_scratch",
+            "local_EDUKY_facility_EDUKY_control_cluster_EDUKY_small_1_management",
+            "local_EDUKY_wan_access"
+          ]
+        },
+        {
+          "src": "facility_EDUKY_control",
+          "dst": "facility_EDUKY_gateway",
+          "links": [
+            "local_EDUKY_wan_access"
+          ]
+        },
+        {
+          "src": "facility_EDUKY_shared",
+          "dst": "facility_EDUKY_gateway",
+          "links": [
+            "local_EDUKY_facility_EDUKY_control_facility_EDUKY_shared",
+            "local_EDUKY_wan_access"
+          ]
         }
       ],
-      "wan_gateway": {
-        "name": "EDUKY_router",
-        "attachment_zone": "facility_EDUKY_control",
-        "access_link": "local_EDUKY_wan_access",
-        "routes": [
-          {
-            "zone": "cluster_EDUKY_small_1_compute",
-            "links": [
-              "local_EDUKY_cluster_EDUKY_small_1_management_cluster_EDUKY_small_1_compute",
-              "local_EDUKY_facility_EDUKY_control_cluster_EDUKY_small_1_management",
-              "local_EDUKY_wan_access"
-            ]
-          },
-          {
-            "zone": "cluster_EDUKY_small_1_management",
-            "links": [
-              "local_EDUKY_facility_EDUKY_control_cluster_EDUKY_small_1_management",
-              "local_EDUKY_wan_access"
-            ]
-          },
-          {
-            "zone": "cluster_EDUKY_small_1_scratch",
-            "links": [
-              "local_EDUKY_cluster_EDUKY_small_1_management_cluster_EDUKY_small_1_scratch",
-              "local_EDUKY_facility_EDUKY_control_cluster_EDUKY_small_1_management",
-              "local_EDUKY_wan_access"
-            ]
-          },
-          {
-            "zone": "facility_EDUKY_control",
-            "links": [
-              "local_EDUKY_wan_access"
-            ]
-          },
-          {
-            "zone": "facility_EDUKY_shared",
-            "links": [
-              "local_EDUKY_facility_EDUKY_control_facility_EDUKY_shared",
-              "local_EDUKY_wan_access"
-            ]
-          }
-        ]
-      }
+      "gateway_zone": "facility_EDUKY_gateway"
     },
     {
       "name": "FIU",
@@ -1126,7 +1122,7 @@
             "memory_amount_in_gb": "256"
           },
           "node": {
-            "speed": "10Tf",
+            "speed": "156.25Gf",
             "cores": 64,
             "memory_gb": 256,
             "private_link": {
@@ -1148,27 +1144,27 @@
         {
           "name": "local_FIU_cluster_FIU_small_1_management_cluster_FIU_small_1_compute",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_FIU_cluster_FIU_small_1_management_cluster_FIU_small_1_scratch",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_FIU_facility_FIU_control_cluster_FIU_small_1_management",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_FIU_facility_FIU_control_facility_FIU_shared",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_FIU_wan_access",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         }
       ],
       "routes": [
@@ -1249,51 +1245,50 @@
           "links": [
             "local_FIU_facility_FIU_control_facility_FIU_shared"
           ]
+        },
+        {
+          "src": "cluster_FIU_small_1_compute",
+          "dst": "facility_FIU_gateway",
+          "links": [
+            "local_FIU_cluster_FIU_small_1_management_cluster_FIU_small_1_compute",
+            "local_FIU_facility_FIU_control_cluster_FIU_small_1_management",
+            "local_FIU_wan_access"
+          ]
+        },
+        {
+          "src": "cluster_FIU_small_1_management",
+          "dst": "facility_FIU_gateway",
+          "links": [
+            "local_FIU_facility_FIU_control_cluster_FIU_small_1_management",
+            "local_FIU_wan_access"
+          ]
+        },
+        {
+          "src": "cluster_FIU_small_1_scratch",
+          "dst": "facility_FIU_gateway",
+          "links": [
+            "local_FIU_cluster_FIU_small_1_management_cluster_FIU_small_1_scratch",
+            "local_FIU_facility_FIU_control_cluster_FIU_small_1_management",
+            "local_FIU_wan_access"
+          ]
+        },
+        {
+          "src": "facility_FIU_control",
+          "dst": "facility_FIU_gateway",
+          "links": [
+            "local_FIU_wan_access"
+          ]
+        },
+        {
+          "src": "facility_FIU_shared",
+          "dst": "facility_FIU_gateway",
+          "links": [
+            "local_FIU_facility_FIU_control_facility_FIU_shared",
+            "local_FIU_wan_access"
+          ]
         }
       ],
-      "wan_gateway": {
-        "name": "FIU_router",
-        "attachment_zone": "facility_FIU_control",
-        "access_link": "local_FIU_wan_access",
-        "routes": [
-          {
-            "zone": "cluster_FIU_small_1_compute",
-            "links": [
-              "local_FIU_cluster_FIU_small_1_management_cluster_FIU_small_1_compute",
-              "local_FIU_facility_FIU_control_cluster_FIU_small_1_management",
-              "local_FIU_wan_access"
-            ]
-          },
-          {
-            "zone": "cluster_FIU_small_1_management",
-            "links": [
-              "local_FIU_facility_FIU_control_cluster_FIU_small_1_management",
-              "local_FIU_wan_access"
-            ]
-          },
-          {
-            "zone": "cluster_FIU_small_1_scratch",
-            "links": [
-              "local_FIU_cluster_FIU_small_1_management_cluster_FIU_small_1_scratch",
-              "local_FIU_facility_FIU_control_cluster_FIU_small_1_management",
-              "local_FIU_wan_access"
-            ]
-          },
-          {
-            "zone": "facility_FIU_control",
-            "links": [
-              "local_FIU_wan_access"
-            ]
-          },
-          {
-            "zone": "facility_FIU_shared",
-            "links": [
-              "local_FIU_facility_FIU_control_facility_FIU_shared",
-              "local_FIU_wan_access"
-            ]
-          }
-        ]
-      }
+      "gateway_zone": "facility_FIU_gateway"
     },
     {
       "name": "GATECH",
@@ -1385,7 +1380,7 @@
             "memory_amount_in_gb": "256"
           },
           "node": {
-            "speed": "10Tf",
+            "speed": "156.25Gf",
             "cores": 64,
             "memory_gb": 256,
             "private_link": {
@@ -1407,27 +1402,27 @@
         {
           "name": "local_GATECH_cluster_GATECH_small_1_management_cluster_GATECH_small_1_compute",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_GATECH_cluster_GATECH_small_1_management_cluster_GATECH_small_1_scratch",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_GATECH_facility_GATECH_control_cluster_GATECH_small_1_management",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_GATECH_facility_GATECH_control_facility_GATECH_shared",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_GATECH_wan_access",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         }
       ],
       "routes": [
@@ -1508,51 +1503,50 @@
           "links": [
             "local_GATECH_facility_GATECH_control_facility_GATECH_shared"
           ]
+        },
+        {
+          "src": "cluster_GATECH_small_1_compute",
+          "dst": "facility_GATECH_gateway",
+          "links": [
+            "local_GATECH_cluster_GATECH_small_1_management_cluster_GATECH_small_1_compute",
+            "local_GATECH_facility_GATECH_control_cluster_GATECH_small_1_management",
+            "local_GATECH_wan_access"
+          ]
+        },
+        {
+          "src": "cluster_GATECH_small_1_management",
+          "dst": "facility_GATECH_gateway",
+          "links": [
+            "local_GATECH_facility_GATECH_control_cluster_GATECH_small_1_management",
+            "local_GATECH_wan_access"
+          ]
+        },
+        {
+          "src": "cluster_GATECH_small_1_scratch",
+          "dst": "facility_GATECH_gateway",
+          "links": [
+            "local_GATECH_cluster_GATECH_small_1_management_cluster_GATECH_small_1_scratch",
+            "local_GATECH_facility_GATECH_control_cluster_GATECH_small_1_management",
+            "local_GATECH_wan_access"
+          ]
+        },
+        {
+          "src": "facility_GATECH_control",
+          "dst": "facility_GATECH_gateway",
+          "links": [
+            "local_GATECH_wan_access"
+          ]
+        },
+        {
+          "src": "facility_GATECH_shared",
+          "dst": "facility_GATECH_gateway",
+          "links": [
+            "local_GATECH_facility_GATECH_control_facility_GATECH_shared",
+            "local_GATECH_wan_access"
+          ]
         }
       ],
-      "wan_gateway": {
-        "name": "GATECH_router",
-        "attachment_zone": "facility_GATECH_control",
-        "access_link": "local_GATECH_wan_access",
-        "routes": [
-          {
-            "zone": "cluster_GATECH_small_1_compute",
-            "links": [
-              "local_GATECH_cluster_GATECH_small_1_management_cluster_GATECH_small_1_compute",
-              "local_GATECH_facility_GATECH_control_cluster_GATECH_small_1_management",
-              "local_GATECH_wan_access"
-            ]
-          },
-          {
-            "zone": "cluster_GATECH_small_1_management",
-            "links": [
-              "local_GATECH_facility_GATECH_control_cluster_GATECH_small_1_management",
-              "local_GATECH_wan_access"
-            ]
-          },
-          {
-            "zone": "cluster_GATECH_small_1_scratch",
-            "links": [
-              "local_GATECH_cluster_GATECH_small_1_management_cluster_GATECH_small_1_scratch",
-              "local_GATECH_facility_GATECH_control_cluster_GATECH_small_1_management",
-              "local_GATECH_wan_access"
-            ]
-          },
-          {
-            "zone": "facility_GATECH_control",
-            "links": [
-              "local_GATECH_wan_access"
-            ]
-          },
-          {
-            "zone": "facility_GATECH_shared",
-            "links": [
-              "local_GATECH_facility_GATECH_control_facility_GATECH_shared",
-              "local_GATECH_wan_access"
-            ]
-          }
-        ]
-      }
+      "gateway_zone": "facility_GATECH_gateway"
     },
     {
       "name": "GPN",
@@ -1644,7 +1638,7 @@
             "memory_amount_in_gb": "256"
           },
           "node": {
-            "speed": "10Tf",
+            "speed": "156.25Gf",
             "cores": 64,
             "memory_gb": 256,
             "private_link": {
@@ -1666,27 +1660,27 @@
         {
           "name": "local_GPN_cluster_GPN_small_1_management_cluster_GPN_small_1_compute",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_GPN_cluster_GPN_small_1_management_cluster_GPN_small_1_scratch",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_GPN_facility_GPN_control_cluster_GPN_small_1_management",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_GPN_facility_GPN_control_facility_GPN_shared",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_GPN_wan_access",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         }
       ],
       "routes": [
@@ -1767,51 +1761,50 @@
           "links": [
             "local_GPN_facility_GPN_control_facility_GPN_shared"
           ]
+        },
+        {
+          "src": "cluster_GPN_small_1_compute",
+          "dst": "facility_GPN_gateway",
+          "links": [
+            "local_GPN_cluster_GPN_small_1_management_cluster_GPN_small_1_compute",
+            "local_GPN_facility_GPN_control_cluster_GPN_small_1_management",
+            "local_GPN_wan_access"
+          ]
+        },
+        {
+          "src": "cluster_GPN_small_1_management",
+          "dst": "facility_GPN_gateway",
+          "links": [
+            "local_GPN_facility_GPN_control_cluster_GPN_small_1_management",
+            "local_GPN_wan_access"
+          ]
+        },
+        {
+          "src": "cluster_GPN_small_1_scratch",
+          "dst": "facility_GPN_gateway",
+          "links": [
+            "local_GPN_cluster_GPN_small_1_management_cluster_GPN_small_1_scratch",
+            "local_GPN_facility_GPN_control_cluster_GPN_small_1_management",
+            "local_GPN_wan_access"
+          ]
+        },
+        {
+          "src": "facility_GPN_control",
+          "dst": "facility_GPN_gateway",
+          "links": [
+            "local_GPN_wan_access"
+          ]
+        },
+        {
+          "src": "facility_GPN_shared",
+          "dst": "facility_GPN_gateway",
+          "links": [
+            "local_GPN_facility_GPN_control_facility_GPN_shared",
+            "local_GPN_wan_access"
+          ]
         }
       ],
-      "wan_gateway": {
-        "name": "GPN_router",
-        "attachment_zone": "facility_GPN_control",
-        "access_link": "local_GPN_wan_access",
-        "routes": [
-          {
-            "zone": "cluster_GPN_small_1_compute",
-            "links": [
-              "local_GPN_cluster_GPN_small_1_management_cluster_GPN_small_1_compute",
-              "local_GPN_facility_GPN_control_cluster_GPN_small_1_management",
-              "local_GPN_wan_access"
-            ]
-          },
-          {
-            "zone": "cluster_GPN_small_1_management",
-            "links": [
-              "local_GPN_facility_GPN_control_cluster_GPN_small_1_management",
-              "local_GPN_wan_access"
-            ]
-          },
-          {
-            "zone": "cluster_GPN_small_1_scratch",
-            "links": [
-              "local_GPN_cluster_GPN_small_1_management_cluster_GPN_small_1_scratch",
-              "local_GPN_facility_GPN_control_cluster_GPN_small_1_management",
-              "local_GPN_wan_access"
-            ]
-          },
-          {
-            "zone": "facility_GPN_control",
-            "links": [
-              "local_GPN_wan_access"
-            ]
-          },
-          {
-            "zone": "facility_GPN_shared",
-            "links": [
-              "local_GPN_facility_GPN_control_facility_GPN_shared",
-              "local_GPN_wan_access"
-            ]
-          }
-        ]
-      }
+      "gateway_zone": "facility_GPN_gateway"
     },
     {
       "name": "HAWI",
@@ -1903,7 +1896,7 @@
             "memory_amount_in_gb": "256"
           },
           "node": {
-            "speed": "10Tf",
+            "speed": "156.25Gf",
             "cores": 64,
             "memory_gb": 256,
             "private_link": {
@@ -1925,27 +1918,27 @@
         {
           "name": "local_HAWI_cluster_HAWI_small_1_management_cluster_HAWI_small_1_compute",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_HAWI_cluster_HAWI_small_1_management_cluster_HAWI_small_1_scratch",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_HAWI_facility_HAWI_control_cluster_HAWI_small_1_management",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_HAWI_facility_HAWI_control_facility_HAWI_shared",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_HAWI_wan_access",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         }
       ],
       "routes": [
@@ -2026,51 +2019,50 @@
           "links": [
             "local_HAWI_facility_HAWI_control_facility_HAWI_shared"
           ]
+        },
+        {
+          "src": "cluster_HAWI_small_1_compute",
+          "dst": "facility_HAWI_gateway",
+          "links": [
+            "local_HAWI_cluster_HAWI_small_1_management_cluster_HAWI_small_1_compute",
+            "local_HAWI_facility_HAWI_control_cluster_HAWI_small_1_management",
+            "local_HAWI_wan_access"
+          ]
+        },
+        {
+          "src": "cluster_HAWI_small_1_management",
+          "dst": "facility_HAWI_gateway",
+          "links": [
+            "local_HAWI_facility_HAWI_control_cluster_HAWI_small_1_management",
+            "local_HAWI_wan_access"
+          ]
+        },
+        {
+          "src": "cluster_HAWI_small_1_scratch",
+          "dst": "facility_HAWI_gateway",
+          "links": [
+            "local_HAWI_cluster_HAWI_small_1_management_cluster_HAWI_small_1_scratch",
+            "local_HAWI_facility_HAWI_control_cluster_HAWI_small_1_management",
+            "local_HAWI_wan_access"
+          ]
+        },
+        {
+          "src": "facility_HAWI_control",
+          "dst": "facility_HAWI_gateway",
+          "links": [
+            "local_HAWI_wan_access"
+          ]
+        },
+        {
+          "src": "facility_HAWI_shared",
+          "dst": "facility_HAWI_gateway",
+          "links": [
+            "local_HAWI_facility_HAWI_control_facility_HAWI_shared",
+            "local_HAWI_wan_access"
+          ]
         }
       ],
-      "wan_gateway": {
-        "name": "HAWI_router",
-        "attachment_zone": "facility_HAWI_control",
-        "access_link": "local_HAWI_wan_access",
-        "routes": [
-          {
-            "zone": "cluster_HAWI_small_1_compute",
-            "links": [
-              "local_HAWI_cluster_HAWI_small_1_management_cluster_HAWI_small_1_compute",
-              "local_HAWI_facility_HAWI_control_cluster_HAWI_small_1_management",
-              "local_HAWI_wan_access"
-            ]
-          },
-          {
-            "zone": "cluster_HAWI_small_1_management",
-            "links": [
-              "local_HAWI_facility_HAWI_control_cluster_HAWI_small_1_management",
-              "local_HAWI_wan_access"
-            ]
-          },
-          {
-            "zone": "cluster_HAWI_small_1_scratch",
-            "links": [
-              "local_HAWI_cluster_HAWI_small_1_management_cluster_HAWI_small_1_scratch",
-              "local_HAWI_facility_HAWI_control_cluster_HAWI_small_1_management",
-              "local_HAWI_wan_access"
-            ]
-          },
-          {
-            "zone": "facility_HAWI_control",
-            "links": [
-              "local_HAWI_wan_access"
-            ]
-          },
-          {
-            "zone": "facility_HAWI_shared",
-            "links": [
-              "local_HAWI_facility_HAWI_control_facility_HAWI_shared",
-              "local_HAWI_wan_access"
-            ]
-          }
-        ]
-      }
+      "gateway_zone": "facility_HAWI_gateway"
     },
     {
       "name": "INDI",
@@ -2162,7 +2154,7 @@
             "memory_amount_in_gb": "256"
           },
           "node": {
-            "speed": "10Tf",
+            "speed": "156.25Gf",
             "cores": 64,
             "memory_gb": 256,
             "private_link": {
@@ -2184,27 +2176,27 @@
         {
           "name": "local_INDI_cluster_INDI_small_1_management_cluster_INDI_small_1_compute",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_INDI_cluster_INDI_small_1_management_cluster_INDI_small_1_scratch",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_INDI_facility_INDI_control_cluster_INDI_small_1_management",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_INDI_facility_INDI_control_facility_INDI_shared",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_INDI_wan_access",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         }
       ],
       "routes": [
@@ -2285,51 +2277,50 @@
           "links": [
             "local_INDI_facility_INDI_control_facility_INDI_shared"
           ]
+        },
+        {
+          "src": "cluster_INDI_small_1_compute",
+          "dst": "facility_INDI_gateway",
+          "links": [
+            "local_INDI_cluster_INDI_small_1_management_cluster_INDI_small_1_compute",
+            "local_INDI_facility_INDI_control_cluster_INDI_small_1_management",
+            "local_INDI_wan_access"
+          ]
+        },
+        {
+          "src": "cluster_INDI_small_1_management",
+          "dst": "facility_INDI_gateway",
+          "links": [
+            "local_INDI_facility_INDI_control_cluster_INDI_small_1_management",
+            "local_INDI_wan_access"
+          ]
+        },
+        {
+          "src": "cluster_INDI_small_1_scratch",
+          "dst": "facility_INDI_gateway",
+          "links": [
+            "local_INDI_cluster_INDI_small_1_management_cluster_INDI_small_1_scratch",
+            "local_INDI_facility_INDI_control_cluster_INDI_small_1_management",
+            "local_INDI_wan_access"
+          ]
+        },
+        {
+          "src": "facility_INDI_control",
+          "dst": "facility_INDI_gateway",
+          "links": [
+            "local_INDI_wan_access"
+          ]
+        },
+        {
+          "src": "facility_INDI_shared",
+          "dst": "facility_INDI_gateway",
+          "links": [
+            "local_INDI_facility_INDI_control_facility_INDI_shared",
+            "local_INDI_wan_access"
+          ]
         }
       ],
-      "wan_gateway": {
-        "name": "INDI_router",
-        "attachment_zone": "facility_INDI_control",
-        "access_link": "local_INDI_wan_access",
-        "routes": [
-          {
-            "zone": "cluster_INDI_small_1_compute",
-            "links": [
-              "local_INDI_cluster_INDI_small_1_management_cluster_INDI_small_1_compute",
-              "local_INDI_facility_INDI_control_cluster_INDI_small_1_management",
-              "local_INDI_wan_access"
-            ]
-          },
-          {
-            "zone": "cluster_INDI_small_1_management",
-            "links": [
-              "local_INDI_facility_INDI_control_cluster_INDI_small_1_management",
-              "local_INDI_wan_access"
-            ]
-          },
-          {
-            "zone": "cluster_INDI_small_1_scratch",
-            "links": [
-              "local_INDI_cluster_INDI_small_1_management_cluster_INDI_small_1_scratch",
-              "local_INDI_facility_INDI_control_cluster_INDI_small_1_management",
-              "local_INDI_wan_access"
-            ]
-          },
-          {
-            "zone": "facility_INDI_control",
-            "links": [
-              "local_INDI_wan_access"
-            ]
-          },
-          {
-            "zone": "facility_INDI_shared",
-            "links": [
-              "local_INDI_facility_INDI_control_facility_INDI_shared",
-              "local_INDI_wan_access"
-            ]
-          }
-        ]
-      }
+      "gateway_zone": "facility_INDI_gateway"
     },
     {
       "name": "KANS",
@@ -2421,7 +2412,7 @@
             "memory_amount_in_gb": "256"
           },
           "node": {
-            "speed": "10Tf",
+            "speed": "156.25Gf",
             "cores": 64,
             "memory_gb": 256,
             "private_link": {
@@ -2443,27 +2434,27 @@
         {
           "name": "local_KANS_cluster_KANS_small_1_management_cluster_KANS_small_1_compute",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_KANS_cluster_KANS_small_1_management_cluster_KANS_small_1_scratch",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_KANS_facility_KANS_control_cluster_KANS_small_1_management",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_KANS_facility_KANS_control_facility_KANS_shared",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_KANS_wan_access",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         }
       ],
       "routes": [
@@ -2544,51 +2535,50 @@
           "links": [
             "local_KANS_facility_KANS_control_facility_KANS_shared"
           ]
+        },
+        {
+          "src": "cluster_KANS_small_1_compute",
+          "dst": "facility_KANS_gateway",
+          "links": [
+            "local_KANS_cluster_KANS_small_1_management_cluster_KANS_small_1_compute",
+            "local_KANS_facility_KANS_control_cluster_KANS_small_1_management",
+            "local_KANS_wan_access"
+          ]
+        },
+        {
+          "src": "cluster_KANS_small_1_management",
+          "dst": "facility_KANS_gateway",
+          "links": [
+            "local_KANS_facility_KANS_control_cluster_KANS_small_1_management",
+            "local_KANS_wan_access"
+          ]
+        },
+        {
+          "src": "cluster_KANS_small_1_scratch",
+          "dst": "facility_KANS_gateway",
+          "links": [
+            "local_KANS_cluster_KANS_small_1_management_cluster_KANS_small_1_scratch",
+            "local_KANS_facility_KANS_control_cluster_KANS_small_1_management",
+            "local_KANS_wan_access"
+          ]
+        },
+        {
+          "src": "facility_KANS_control",
+          "dst": "facility_KANS_gateway",
+          "links": [
+            "local_KANS_wan_access"
+          ]
+        },
+        {
+          "src": "facility_KANS_shared",
+          "dst": "facility_KANS_gateway",
+          "links": [
+            "local_KANS_facility_KANS_control_facility_KANS_shared",
+            "local_KANS_wan_access"
+          ]
         }
       ],
-      "wan_gateway": {
-        "name": "KANS_router",
-        "attachment_zone": "facility_KANS_control",
-        "access_link": "local_KANS_wan_access",
-        "routes": [
-          {
-            "zone": "cluster_KANS_small_1_compute",
-            "links": [
-              "local_KANS_cluster_KANS_small_1_management_cluster_KANS_small_1_compute",
-              "local_KANS_facility_KANS_control_cluster_KANS_small_1_management",
-              "local_KANS_wan_access"
-            ]
-          },
-          {
-            "zone": "cluster_KANS_small_1_management",
-            "links": [
-              "local_KANS_facility_KANS_control_cluster_KANS_small_1_management",
-              "local_KANS_wan_access"
-            ]
-          },
-          {
-            "zone": "cluster_KANS_small_1_scratch",
-            "links": [
-              "local_KANS_cluster_KANS_small_1_management_cluster_KANS_small_1_scratch",
-              "local_KANS_facility_KANS_control_cluster_KANS_small_1_management",
-              "local_KANS_wan_access"
-            ]
-          },
-          {
-            "zone": "facility_KANS_control",
-            "links": [
-              "local_KANS_wan_access"
-            ]
-          },
-          {
-            "zone": "facility_KANS_shared",
-            "links": [
-              "local_KANS_facility_KANS_control_facility_KANS_shared",
-              "local_KANS_wan_access"
-            ]
-          }
-        ]
-      }
+      "gateway_zone": "facility_KANS_gateway"
     },
     {
       "name": "LOSA",
@@ -2680,7 +2670,7 @@
             "memory_amount_in_gb": "256"
           },
           "node": {
-            "speed": "10Tf",
+            "speed": "156.25Gf",
             "cores": 64,
             "memory_gb": 256,
             "private_link": {
@@ -2702,27 +2692,27 @@
         {
           "name": "local_LOSA_cluster_LOSA_small_1_management_cluster_LOSA_small_1_compute",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_LOSA_cluster_LOSA_small_1_management_cluster_LOSA_small_1_scratch",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_LOSA_facility_LOSA_control_cluster_LOSA_small_1_management",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_LOSA_facility_LOSA_control_facility_LOSA_shared",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_LOSA_wan_access",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         }
       ],
       "routes": [
@@ -2803,51 +2793,50 @@
           "links": [
             "local_LOSA_facility_LOSA_control_facility_LOSA_shared"
           ]
+        },
+        {
+          "src": "cluster_LOSA_small_1_compute",
+          "dst": "facility_LOSA_gateway",
+          "links": [
+            "local_LOSA_cluster_LOSA_small_1_management_cluster_LOSA_small_1_compute",
+            "local_LOSA_facility_LOSA_control_cluster_LOSA_small_1_management",
+            "local_LOSA_wan_access"
+          ]
+        },
+        {
+          "src": "cluster_LOSA_small_1_management",
+          "dst": "facility_LOSA_gateway",
+          "links": [
+            "local_LOSA_facility_LOSA_control_cluster_LOSA_small_1_management",
+            "local_LOSA_wan_access"
+          ]
+        },
+        {
+          "src": "cluster_LOSA_small_1_scratch",
+          "dst": "facility_LOSA_gateway",
+          "links": [
+            "local_LOSA_cluster_LOSA_small_1_management_cluster_LOSA_small_1_scratch",
+            "local_LOSA_facility_LOSA_control_cluster_LOSA_small_1_management",
+            "local_LOSA_wan_access"
+          ]
+        },
+        {
+          "src": "facility_LOSA_control",
+          "dst": "facility_LOSA_gateway",
+          "links": [
+            "local_LOSA_wan_access"
+          ]
+        },
+        {
+          "src": "facility_LOSA_shared",
+          "dst": "facility_LOSA_gateway",
+          "links": [
+            "local_LOSA_facility_LOSA_control_facility_LOSA_shared",
+            "local_LOSA_wan_access"
+          ]
         }
       ],
-      "wan_gateway": {
-        "name": "LOSA_router",
-        "attachment_zone": "facility_LOSA_control",
-        "access_link": "local_LOSA_wan_access",
-        "routes": [
-          {
-            "zone": "cluster_LOSA_small_1_compute",
-            "links": [
-              "local_LOSA_cluster_LOSA_small_1_management_cluster_LOSA_small_1_compute",
-              "local_LOSA_facility_LOSA_control_cluster_LOSA_small_1_management",
-              "local_LOSA_wan_access"
-            ]
-          },
-          {
-            "zone": "cluster_LOSA_small_1_management",
-            "links": [
-              "local_LOSA_facility_LOSA_control_cluster_LOSA_small_1_management",
-              "local_LOSA_wan_access"
-            ]
-          },
-          {
-            "zone": "cluster_LOSA_small_1_scratch",
-            "links": [
-              "local_LOSA_cluster_LOSA_small_1_management_cluster_LOSA_small_1_scratch",
-              "local_LOSA_facility_LOSA_control_cluster_LOSA_small_1_management",
-              "local_LOSA_wan_access"
-            ]
-          },
-          {
-            "zone": "facility_LOSA_control",
-            "links": [
-              "local_LOSA_wan_access"
-            ]
-          },
-          {
-            "zone": "facility_LOSA_shared",
-            "links": [
-              "local_LOSA_facility_LOSA_control_facility_LOSA_shared",
-              "local_LOSA_wan_access"
-            ]
-          }
-        ]
-      }
+      "gateway_zone": "facility_LOSA_gateway"
     },
     {
       "name": "MASS",
@@ -2939,7 +2928,7 @@
             "memory_amount_in_gb": "256"
           },
           "node": {
-            "speed": "10Tf",
+            "speed": "156.25Gf",
             "cores": 64,
             "memory_gb": 256,
             "private_link": {
@@ -2961,27 +2950,27 @@
         {
           "name": "local_MASS_cluster_MASS_small_1_management_cluster_MASS_small_1_compute",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_MASS_cluster_MASS_small_1_management_cluster_MASS_small_1_scratch",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_MASS_facility_MASS_control_cluster_MASS_small_1_management",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_MASS_facility_MASS_control_facility_MASS_shared",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_MASS_wan_access",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         }
       ],
       "routes": [
@@ -3062,51 +3051,50 @@
           "links": [
             "local_MASS_facility_MASS_control_facility_MASS_shared"
           ]
+        },
+        {
+          "src": "cluster_MASS_small_1_compute",
+          "dst": "facility_MASS_gateway",
+          "links": [
+            "local_MASS_cluster_MASS_small_1_management_cluster_MASS_small_1_compute",
+            "local_MASS_facility_MASS_control_cluster_MASS_small_1_management",
+            "local_MASS_wan_access"
+          ]
+        },
+        {
+          "src": "cluster_MASS_small_1_management",
+          "dst": "facility_MASS_gateway",
+          "links": [
+            "local_MASS_facility_MASS_control_cluster_MASS_small_1_management",
+            "local_MASS_wan_access"
+          ]
+        },
+        {
+          "src": "cluster_MASS_small_1_scratch",
+          "dst": "facility_MASS_gateway",
+          "links": [
+            "local_MASS_cluster_MASS_small_1_management_cluster_MASS_small_1_scratch",
+            "local_MASS_facility_MASS_control_cluster_MASS_small_1_management",
+            "local_MASS_wan_access"
+          ]
+        },
+        {
+          "src": "facility_MASS_control",
+          "dst": "facility_MASS_gateway",
+          "links": [
+            "local_MASS_wan_access"
+          ]
+        },
+        {
+          "src": "facility_MASS_shared",
+          "dst": "facility_MASS_gateway",
+          "links": [
+            "local_MASS_facility_MASS_control_facility_MASS_shared",
+            "local_MASS_wan_access"
+          ]
         }
       ],
-      "wan_gateway": {
-        "name": "MASS_router",
-        "attachment_zone": "facility_MASS_control",
-        "access_link": "local_MASS_wan_access",
-        "routes": [
-          {
-            "zone": "cluster_MASS_small_1_compute",
-            "links": [
-              "local_MASS_cluster_MASS_small_1_management_cluster_MASS_small_1_compute",
-              "local_MASS_facility_MASS_control_cluster_MASS_small_1_management",
-              "local_MASS_wan_access"
-            ]
-          },
-          {
-            "zone": "cluster_MASS_small_1_management",
-            "links": [
-              "local_MASS_facility_MASS_control_cluster_MASS_small_1_management",
-              "local_MASS_wan_access"
-            ]
-          },
-          {
-            "zone": "cluster_MASS_small_1_scratch",
-            "links": [
-              "local_MASS_cluster_MASS_small_1_management_cluster_MASS_small_1_scratch",
-              "local_MASS_facility_MASS_control_cluster_MASS_small_1_management",
-              "local_MASS_wan_access"
-            ]
-          },
-          {
-            "zone": "facility_MASS_control",
-            "links": [
-              "local_MASS_wan_access"
-            ]
-          },
-          {
-            "zone": "facility_MASS_shared",
-            "links": [
-              "local_MASS_facility_MASS_control_facility_MASS_shared",
-              "local_MASS_wan_access"
-            ]
-          }
-        ]
-      }
+      "gateway_zone": "facility_MASS_gateway"
     },
     {
       "name": "MAX",
@@ -3198,7 +3186,7 @@
             "memory_amount_in_gb": "256"
           },
           "node": {
-            "speed": "10Tf",
+            "speed": "156.25Gf",
             "cores": 64,
             "memory_gb": 256,
             "private_link": {
@@ -3220,27 +3208,27 @@
         {
           "name": "local_MAX_cluster_MAX_small_1_management_cluster_MAX_small_1_compute",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_MAX_cluster_MAX_small_1_management_cluster_MAX_small_1_scratch",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_MAX_facility_MAX_control_cluster_MAX_small_1_management",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_MAX_facility_MAX_control_facility_MAX_shared",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_MAX_wan_access",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         }
       ],
       "routes": [
@@ -3321,51 +3309,50 @@
           "links": [
             "local_MAX_facility_MAX_control_facility_MAX_shared"
           ]
+        },
+        {
+          "src": "cluster_MAX_small_1_compute",
+          "dst": "facility_MAX_gateway",
+          "links": [
+            "local_MAX_cluster_MAX_small_1_management_cluster_MAX_small_1_compute",
+            "local_MAX_facility_MAX_control_cluster_MAX_small_1_management",
+            "local_MAX_wan_access"
+          ]
+        },
+        {
+          "src": "cluster_MAX_small_1_management",
+          "dst": "facility_MAX_gateway",
+          "links": [
+            "local_MAX_facility_MAX_control_cluster_MAX_small_1_management",
+            "local_MAX_wan_access"
+          ]
+        },
+        {
+          "src": "cluster_MAX_small_1_scratch",
+          "dst": "facility_MAX_gateway",
+          "links": [
+            "local_MAX_cluster_MAX_small_1_management_cluster_MAX_small_1_scratch",
+            "local_MAX_facility_MAX_control_cluster_MAX_small_1_management",
+            "local_MAX_wan_access"
+          ]
+        },
+        {
+          "src": "facility_MAX_control",
+          "dst": "facility_MAX_gateway",
+          "links": [
+            "local_MAX_wan_access"
+          ]
+        },
+        {
+          "src": "facility_MAX_shared",
+          "dst": "facility_MAX_gateway",
+          "links": [
+            "local_MAX_facility_MAX_control_facility_MAX_shared",
+            "local_MAX_wan_access"
+          ]
         }
       ],
-      "wan_gateway": {
-        "name": "MAX_router",
-        "attachment_zone": "facility_MAX_control",
-        "access_link": "local_MAX_wan_access",
-        "routes": [
-          {
-            "zone": "cluster_MAX_small_1_compute",
-            "links": [
-              "local_MAX_cluster_MAX_small_1_management_cluster_MAX_small_1_compute",
-              "local_MAX_facility_MAX_control_cluster_MAX_small_1_management",
-              "local_MAX_wan_access"
-            ]
-          },
-          {
-            "zone": "cluster_MAX_small_1_management",
-            "links": [
-              "local_MAX_facility_MAX_control_cluster_MAX_small_1_management",
-              "local_MAX_wan_access"
-            ]
-          },
-          {
-            "zone": "cluster_MAX_small_1_scratch",
-            "links": [
-              "local_MAX_cluster_MAX_small_1_management_cluster_MAX_small_1_scratch",
-              "local_MAX_facility_MAX_control_cluster_MAX_small_1_management",
-              "local_MAX_wan_access"
-            ]
-          },
-          {
-            "zone": "facility_MAX_control",
-            "links": [
-              "local_MAX_wan_access"
-            ]
-          },
-          {
-            "zone": "facility_MAX_shared",
-            "links": [
-              "local_MAX_facility_MAX_control_facility_MAX_shared",
-              "local_MAX_wan_access"
-            ]
-          }
-        ]
-      }
+      "gateway_zone": "facility_MAX_gateway"
     },
     {
       "name": "MICH",
@@ -3457,7 +3444,7 @@
             "memory_amount_in_gb": "256"
           },
           "node": {
-            "speed": "10Tf",
+            "speed": "156.25Gf",
             "cores": 64,
             "memory_gb": 256,
             "private_link": {
@@ -3479,27 +3466,27 @@
         {
           "name": "local_MICH_cluster_MICH_small_1_management_cluster_MICH_small_1_compute",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_MICH_cluster_MICH_small_1_management_cluster_MICH_small_1_scratch",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_MICH_facility_MICH_control_cluster_MICH_small_1_management",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_MICH_facility_MICH_control_facility_MICH_shared",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_MICH_wan_access",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         }
       ],
       "routes": [
@@ -3580,51 +3567,50 @@
           "links": [
             "local_MICH_facility_MICH_control_facility_MICH_shared"
           ]
+        },
+        {
+          "src": "cluster_MICH_small_1_compute",
+          "dst": "facility_MICH_gateway",
+          "links": [
+            "local_MICH_cluster_MICH_small_1_management_cluster_MICH_small_1_compute",
+            "local_MICH_facility_MICH_control_cluster_MICH_small_1_management",
+            "local_MICH_wan_access"
+          ]
+        },
+        {
+          "src": "cluster_MICH_small_1_management",
+          "dst": "facility_MICH_gateway",
+          "links": [
+            "local_MICH_facility_MICH_control_cluster_MICH_small_1_management",
+            "local_MICH_wan_access"
+          ]
+        },
+        {
+          "src": "cluster_MICH_small_1_scratch",
+          "dst": "facility_MICH_gateway",
+          "links": [
+            "local_MICH_cluster_MICH_small_1_management_cluster_MICH_small_1_scratch",
+            "local_MICH_facility_MICH_control_cluster_MICH_small_1_management",
+            "local_MICH_wan_access"
+          ]
+        },
+        {
+          "src": "facility_MICH_control",
+          "dst": "facility_MICH_gateway",
+          "links": [
+            "local_MICH_wan_access"
+          ]
+        },
+        {
+          "src": "facility_MICH_shared",
+          "dst": "facility_MICH_gateway",
+          "links": [
+            "local_MICH_facility_MICH_control_facility_MICH_shared",
+            "local_MICH_wan_access"
+          ]
         }
       ],
-      "wan_gateway": {
-        "name": "MICH_router",
-        "attachment_zone": "facility_MICH_control",
-        "access_link": "local_MICH_wan_access",
-        "routes": [
-          {
-            "zone": "cluster_MICH_small_1_compute",
-            "links": [
-              "local_MICH_cluster_MICH_small_1_management_cluster_MICH_small_1_compute",
-              "local_MICH_facility_MICH_control_cluster_MICH_small_1_management",
-              "local_MICH_wan_access"
-            ]
-          },
-          {
-            "zone": "cluster_MICH_small_1_management",
-            "links": [
-              "local_MICH_facility_MICH_control_cluster_MICH_small_1_management",
-              "local_MICH_wan_access"
-            ]
-          },
-          {
-            "zone": "cluster_MICH_small_1_scratch",
-            "links": [
-              "local_MICH_cluster_MICH_small_1_management_cluster_MICH_small_1_scratch",
-              "local_MICH_facility_MICH_control_cluster_MICH_small_1_management",
-              "local_MICH_wan_access"
-            ]
-          },
-          {
-            "zone": "facility_MICH_control",
-            "links": [
-              "local_MICH_wan_access"
-            ]
-          },
-          {
-            "zone": "facility_MICH_shared",
-            "links": [
-              "local_MICH_facility_MICH_control_facility_MICH_shared",
-              "local_MICH_wan_access"
-            ]
-          }
-        ]
-      }
+      "gateway_zone": "facility_MICH_gateway"
     },
     {
       "name": "NCSA",
@@ -3716,7 +3702,7 @@
             "memory_amount_in_gb": "256"
           },
           "node": {
-            "speed": "10Tf",
+            "speed": "156.25Gf",
             "cores": 64,
             "memory_gb": 256,
             "private_link": {
@@ -3738,27 +3724,27 @@
         {
           "name": "local_NCSA_cluster_NCSA_small_1_management_cluster_NCSA_small_1_compute",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_NCSA_cluster_NCSA_small_1_management_cluster_NCSA_small_1_scratch",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_NCSA_facility_NCSA_control_cluster_NCSA_small_1_management",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_NCSA_facility_NCSA_control_facility_NCSA_shared",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_NCSA_wan_access",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         }
       ],
       "routes": [
@@ -3839,51 +3825,50 @@
           "links": [
             "local_NCSA_facility_NCSA_control_facility_NCSA_shared"
           ]
+        },
+        {
+          "src": "cluster_NCSA_small_1_compute",
+          "dst": "facility_NCSA_gateway",
+          "links": [
+            "local_NCSA_cluster_NCSA_small_1_management_cluster_NCSA_small_1_compute",
+            "local_NCSA_facility_NCSA_control_cluster_NCSA_small_1_management",
+            "local_NCSA_wan_access"
+          ]
+        },
+        {
+          "src": "cluster_NCSA_small_1_management",
+          "dst": "facility_NCSA_gateway",
+          "links": [
+            "local_NCSA_facility_NCSA_control_cluster_NCSA_small_1_management",
+            "local_NCSA_wan_access"
+          ]
+        },
+        {
+          "src": "cluster_NCSA_small_1_scratch",
+          "dst": "facility_NCSA_gateway",
+          "links": [
+            "local_NCSA_cluster_NCSA_small_1_management_cluster_NCSA_small_1_scratch",
+            "local_NCSA_facility_NCSA_control_cluster_NCSA_small_1_management",
+            "local_NCSA_wan_access"
+          ]
+        },
+        {
+          "src": "facility_NCSA_control",
+          "dst": "facility_NCSA_gateway",
+          "links": [
+            "local_NCSA_wan_access"
+          ]
+        },
+        {
+          "src": "facility_NCSA_shared",
+          "dst": "facility_NCSA_gateway",
+          "links": [
+            "local_NCSA_facility_NCSA_control_facility_NCSA_shared",
+            "local_NCSA_wan_access"
+          ]
         }
       ],
-      "wan_gateway": {
-        "name": "NCSA_router",
-        "attachment_zone": "facility_NCSA_control",
-        "access_link": "local_NCSA_wan_access",
-        "routes": [
-          {
-            "zone": "cluster_NCSA_small_1_compute",
-            "links": [
-              "local_NCSA_cluster_NCSA_small_1_management_cluster_NCSA_small_1_compute",
-              "local_NCSA_facility_NCSA_control_cluster_NCSA_small_1_management",
-              "local_NCSA_wan_access"
-            ]
-          },
-          {
-            "zone": "cluster_NCSA_small_1_management",
-            "links": [
-              "local_NCSA_facility_NCSA_control_cluster_NCSA_small_1_management",
-              "local_NCSA_wan_access"
-            ]
-          },
-          {
-            "zone": "cluster_NCSA_small_1_scratch",
-            "links": [
-              "local_NCSA_cluster_NCSA_small_1_management_cluster_NCSA_small_1_scratch",
-              "local_NCSA_facility_NCSA_control_cluster_NCSA_small_1_management",
-              "local_NCSA_wan_access"
-            ]
-          },
-          {
-            "zone": "facility_NCSA_control",
-            "links": [
-              "local_NCSA_wan_access"
-            ]
-          },
-          {
-            "zone": "facility_NCSA_shared",
-            "links": [
-              "local_NCSA_facility_NCSA_control_facility_NCSA_shared",
-              "local_NCSA_wan_access"
-            ]
-          }
-        ]
-      }
+      "gateway_zone": "facility_NCSA_gateway"
     },
     {
       "name": "NEWY",
@@ -3975,7 +3960,7 @@
             "memory_amount_in_gb": "256"
           },
           "node": {
-            "speed": "10Tf",
+            "speed": "156.25Gf",
             "cores": 64,
             "memory_gb": 256,
             "private_link": {
@@ -3997,27 +3982,27 @@
         {
           "name": "local_NEWY_cluster_NEWY_small_1_management_cluster_NEWY_small_1_compute",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_NEWY_cluster_NEWY_small_1_management_cluster_NEWY_small_1_scratch",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_NEWY_facility_NEWY_control_cluster_NEWY_small_1_management",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_NEWY_facility_NEWY_control_facility_NEWY_shared",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_NEWY_wan_access",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         }
       ],
       "routes": [
@@ -4098,51 +4083,50 @@
           "links": [
             "local_NEWY_facility_NEWY_control_facility_NEWY_shared"
           ]
+        },
+        {
+          "src": "cluster_NEWY_small_1_compute",
+          "dst": "facility_NEWY_gateway",
+          "links": [
+            "local_NEWY_cluster_NEWY_small_1_management_cluster_NEWY_small_1_compute",
+            "local_NEWY_facility_NEWY_control_cluster_NEWY_small_1_management",
+            "local_NEWY_wan_access"
+          ]
+        },
+        {
+          "src": "cluster_NEWY_small_1_management",
+          "dst": "facility_NEWY_gateway",
+          "links": [
+            "local_NEWY_facility_NEWY_control_cluster_NEWY_small_1_management",
+            "local_NEWY_wan_access"
+          ]
+        },
+        {
+          "src": "cluster_NEWY_small_1_scratch",
+          "dst": "facility_NEWY_gateway",
+          "links": [
+            "local_NEWY_cluster_NEWY_small_1_management_cluster_NEWY_small_1_scratch",
+            "local_NEWY_facility_NEWY_control_cluster_NEWY_small_1_management",
+            "local_NEWY_wan_access"
+          ]
+        },
+        {
+          "src": "facility_NEWY_control",
+          "dst": "facility_NEWY_gateway",
+          "links": [
+            "local_NEWY_wan_access"
+          ]
+        },
+        {
+          "src": "facility_NEWY_shared",
+          "dst": "facility_NEWY_gateway",
+          "links": [
+            "local_NEWY_facility_NEWY_control_facility_NEWY_shared",
+            "local_NEWY_wan_access"
+          ]
         }
       ],
-      "wan_gateway": {
-        "name": "NEWY_router",
-        "attachment_zone": "facility_NEWY_control",
-        "access_link": "local_NEWY_wan_access",
-        "routes": [
-          {
-            "zone": "cluster_NEWY_small_1_compute",
-            "links": [
-              "local_NEWY_cluster_NEWY_small_1_management_cluster_NEWY_small_1_compute",
-              "local_NEWY_facility_NEWY_control_cluster_NEWY_small_1_management",
-              "local_NEWY_wan_access"
-            ]
-          },
-          {
-            "zone": "cluster_NEWY_small_1_management",
-            "links": [
-              "local_NEWY_facility_NEWY_control_cluster_NEWY_small_1_management",
-              "local_NEWY_wan_access"
-            ]
-          },
-          {
-            "zone": "cluster_NEWY_small_1_scratch",
-            "links": [
-              "local_NEWY_cluster_NEWY_small_1_management_cluster_NEWY_small_1_scratch",
-              "local_NEWY_facility_NEWY_control_cluster_NEWY_small_1_management",
-              "local_NEWY_wan_access"
-            ]
-          },
-          {
-            "zone": "facility_NEWY_control",
-            "links": [
-              "local_NEWY_wan_access"
-            ]
-          },
-          {
-            "zone": "facility_NEWY_shared",
-            "links": [
-              "local_NEWY_facility_NEWY_control_facility_NEWY_shared",
-              "local_NEWY_wan_access"
-            ]
-          }
-        ]
-      }
+      "gateway_zone": "facility_NEWY_gateway"
     },
     {
       "name": "PRIN",
@@ -4234,7 +4218,7 @@
             "memory_amount_in_gb": "256"
           },
           "node": {
-            "speed": "10Tf",
+            "speed": "156.25Gf",
             "cores": 64,
             "memory_gb": 256,
             "private_link": {
@@ -4256,27 +4240,27 @@
         {
           "name": "local_PRIN_cluster_PRIN_small_1_management_cluster_PRIN_small_1_compute",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_PRIN_cluster_PRIN_small_1_management_cluster_PRIN_small_1_scratch",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_PRIN_facility_PRIN_control_cluster_PRIN_small_1_management",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_PRIN_facility_PRIN_control_facility_PRIN_shared",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_PRIN_wan_access",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         }
       ],
       "routes": [
@@ -4357,51 +4341,50 @@
           "links": [
             "local_PRIN_facility_PRIN_control_facility_PRIN_shared"
           ]
+        },
+        {
+          "src": "cluster_PRIN_small_1_compute",
+          "dst": "facility_PRIN_gateway",
+          "links": [
+            "local_PRIN_cluster_PRIN_small_1_management_cluster_PRIN_small_1_compute",
+            "local_PRIN_facility_PRIN_control_cluster_PRIN_small_1_management",
+            "local_PRIN_wan_access"
+          ]
+        },
+        {
+          "src": "cluster_PRIN_small_1_management",
+          "dst": "facility_PRIN_gateway",
+          "links": [
+            "local_PRIN_facility_PRIN_control_cluster_PRIN_small_1_management",
+            "local_PRIN_wan_access"
+          ]
+        },
+        {
+          "src": "cluster_PRIN_small_1_scratch",
+          "dst": "facility_PRIN_gateway",
+          "links": [
+            "local_PRIN_cluster_PRIN_small_1_management_cluster_PRIN_small_1_scratch",
+            "local_PRIN_facility_PRIN_control_cluster_PRIN_small_1_management",
+            "local_PRIN_wan_access"
+          ]
+        },
+        {
+          "src": "facility_PRIN_control",
+          "dst": "facility_PRIN_gateway",
+          "links": [
+            "local_PRIN_wan_access"
+          ]
+        },
+        {
+          "src": "facility_PRIN_shared",
+          "dst": "facility_PRIN_gateway",
+          "links": [
+            "local_PRIN_facility_PRIN_control_facility_PRIN_shared",
+            "local_PRIN_wan_access"
+          ]
         }
       ],
-      "wan_gateway": {
-        "name": "PRIN_router",
-        "attachment_zone": "facility_PRIN_control",
-        "access_link": "local_PRIN_wan_access",
-        "routes": [
-          {
-            "zone": "cluster_PRIN_small_1_compute",
-            "links": [
-              "local_PRIN_cluster_PRIN_small_1_management_cluster_PRIN_small_1_compute",
-              "local_PRIN_facility_PRIN_control_cluster_PRIN_small_1_management",
-              "local_PRIN_wan_access"
-            ]
-          },
-          {
-            "zone": "cluster_PRIN_small_1_management",
-            "links": [
-              "local_PRIN_facility_PRIN_control_cluster_PRIN_small_1_management",
-              "local_PRIN_wan_access"
-            ]
-          },
-          {
-            "zone": "cluster_PRIN_small_1_scratch",
-            "links": [
-              "local_PRIN_cluster_PRIN_small_1_management_cluster_PRIN_small_1_scratch",
-              "local_PRIN_facility_PRIN_control_cluster_PRIN_small_1_management",
-              "local_PRIN_wan_access"
-            ]
-          },
-          {
-            "zone": "facility_PRIN_control",
-            "links": [
-              "local_PRIN_wan_access"
-            ]
-          },
-          {
-            "zone": "facility_PRIN_shared",
-            "links": [
-              "local_PRIN_facility_PRIN_control_facility_PRIN_shared",
-              "local_PRIN_wan_access"
-            ]
-          }
-        ]
-      }
+      "gateway_zone": "facility_PRIN_gateway"
     },
     {
       "name": "PSC",
@@ -4493,7 +4476,7 @@
             "memory_amount_in_gb": "256"
           },
           "node": {
-            "speed": "10Tf",
+            "speed": "156.25Gf",
             "cores": 64,
             "memory_gb": 256,
             "private_link": {
@@ -4515,27 +4498,27 @@
         {
           "name": "local_PSC_cluster_PSC_small_1_management_cluster_PSC_small_1_compute",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_PSC_cluster_PSC_small_1_management_cluster_PSC_small_1_scratch",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_PSC_facility_PSC_control_cluster_PSC_small_1_management",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_PSC_facility_PSC_control_facility_PSC_shared",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_PSC_wan_access",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         }
       ],
       "routes": [
@@ -4616,51 +4599,50 @@
           "links": [
             "local_PSC_facility_PSC_control_facility_PSC_shared"
           ]
+        },
+        {
+          "src": "cluster_PSC_small_1_compute",
+          "dst": "facility_PSC_gateway",
+          "links": [
+            "local_PSC_cluster_PSC_small_1_management_cluster_PSC_small_1_compute",
+            "local_PSC_facility_PSC_control_cluster_PSC_small_1_management",
+            "local_PSC_wan_access"
+          ]
+        },
+        {
+          "src": "cluster_PSC_small_1_management",
+          "dst": "facility_PSC_gateway",
+          "links": [
+            "local_PSC_facility_PSC_control_cluster_PSC_small_1_management",
+            "local_PSC_wan_access"
+          ]
+        },
+        {
+          "src": "cluster_PSC_small_1_scratch",
+          "dst": "facility_PSC_gateway",
+          "links": [
+            "local_PSC_cluster_PSC_small_1_management_cluster_PSC_small_1_scratch",
+            "local_PSC_facility_PSC_control_cluster_PSC_small_1_management",
+            "local_PSC_wan_access"
+          ]
+        },
+        {
+          "src": "facility_PSC_control",
+          "dst": "facility_PSC_gateway",
+          "links": [
+            "local_PSC_wan_access"
+          ]
+        },
+        {
+          "src": "facility_PSC_shared",
+          "dst": "facility_PSC_gateway",
+          "links": [
+            "local_PSC_facility_PSC_control_facility_PSC_shared",
+            "local_PSC_wan_access"
+          ]
         }
       ],
-      "wan_gateway": {
-        "name": "PSC_router",
-        "attachment_zone": "facility_PSC_control",
-        "access_link": "local_PSC_wan_access",
-        "routes": [
-          {
-            "zone": "cluster_PSC_small_1_compute",
-            "links": [
-              "local_PSC_cluster_PSC_small_1_management_cluster_PSC_small_1_compute",
-              "local_PSC_facility_PSC_control_cluster_PSC_small_1_management",
-              "local_PSC_wan_access"
-            ]
-          },
-          {
-            "zone": "cluster_PSC_small_1_management",
-            "links": [
-              "local_PSC_facility_PSC_control_cluster_PSC_small_1_management",
-              "local_PSC_wan_access"
-            ]
-          },
-          {
-            "zone": "cluster_PSC_small_1_scratch",
-            "links": [
-              "local_PSC_cluster_PSC_small_1_management_cluster_PSC_small_1_scratch",
-              "local_PSC_facility_PSC_control_cluster_PSC_small_1_management",
-              "local_PSC_wan_access"
-            ]
-          },
-          {
-            "zone": "facility_PSC_control",
-            "links": [
-              "local_PSC_wan_access"
-            ]
-          },
-          {
-            "zone": "facility_PSC_shared",
-            "links": [
-              "local_PSC_facility_PSC_control_facility_PSC_shared",
-              "local_PSC_wan_access"
-            ]
-          }
-        ]
-      }
+      "gateway_zone": "facility_PSC_gateway"
     },
     {
       "name": "RUTG",
@@ -4752,7 +4734,7 @@
             "memory_amount_in_gb": "256"
           },
           "node": {
-            "speed": "10Tf",
+            "speed": "156.25Gf",
             "cores": 64,
             "memory_gb": 256,
             "private_link": {
@@ -4774,27 +4756,27 @@
         {
           "name": "local_RUTG_cluster_RUTG_small_1_management_cluster_RUTG_small_1_compute",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_RUTG_cluster_RUTG_small_1_management_cluster_RUTG_small_1_scratch",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_RUTG_facility_RUTG_control_cluster_RUTG_small_1_management",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_RUTG_facility_RUTG_control_facility_RUTG_shared",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_RUTG_wan_access",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         }
       ],
       "routes": [
@@ -4875,51 +4857,50 @@
           "links": [
             "local_RUTG_facility_RUTG_control_facility_RUTG_shared"
           ]
+        },
+        {
+          "src": "cluster_RUTG_small_1_compute",
+          "dst": "facility_RUTG_gateway",
+          "links": [
+            "local_RUTG_cluster_RUTG_small_1_management_cluster_RUTG_small_1_compute",
+            "local_RUTG_facility_RUTG_control_cluster_RUTG_small_1_management",
+            "local_RUTG_wan_access"
+          ]
+        },
+        {
+          "src": "cluster_RUTG_small_1_management",
+          "dst": "facility_RUTG_gateway",
+          "links": [
+            "local_RUTG_facility_RUTG_control_cluster_RUTG_small_1_management",
+            "local_RUTG_wan_access"
+          ]
+        },
+        {
+          "src": "cluster_RUTG_small_1_scratch",
+          "dst": "facility_RUTG_gateway",
+          "links": [
+            "local_RUTG_cluster_RUTG_small_1_management_cluster_RUTG_small_1_scratch",
+            "local_RUTG_facility_RUTG_control_cluster_RUTG_small_1_management",
+            "local_RUTG_wan_access"
+          ]
+        },
+        {
+          "src": "facility_RUTG_control",
+          "dst": "facility_RUTG_gateway",
+          "links": [
+            "local_RUTG_wan_access"
+          ]
+        },
+        {
+          "src": "facility_RUTG_shared",
+          "dst": "facility_RUTG_gateway",
+          "links": [
+            "local_RUTG_facility_RUTG_control_facility_RUTG_shared",
+            "local_RUTG_wan_access"
+          ]
         }
       ],
-      "wan_gateway": {
-        "name": "RUTG_router",
-        "attachment_zone": "facility_RUTG_control",
-        "access_link": "local_RUTG_wan_access",
-        "routes": [
-          {
-            "zone": "cluster_RUTG_small_1_compute",
-            "links": [
-              "local_RUTG_cluster_RUTG_small_1_management_cluster_RUTG_small_1_compute",
-              "local_RUTG_facility_RUTG_control_cluster_RUTG_small_1_management",
-              "local_RUTG_wan_access"
-            ]
-          },
-          {
-            "zone": "cluster_RUTG_small_1_management",
-            "links": [
-              "local_RUTG_facility_RUTG_control_cluster_RUTG_small_1_management",
-              "local_RUTG_wan_access"
-            ]
-          },
-          {
-            "zone": "cluster_RUTG_small_1_scratch",
-            "links": [
-              "local_RUTG_cluster_RUTG_small_1_management_cluster_RUTG_small_1_scratch",
-              "local_RUTG_facility_RUTG_control_cluster_RUTG_small_1_management",
-              "local_RUTG_wan_access"
-            ]
-          },
-          {
-            "zone": "facility_RUTG_control",
-            "links": [
-              "local_RUTG_wan_access"
-            ]
-          },
-          {
-            "zone": "facility_RUTG_shared",
-            "links": [
-              "local_RUTG_facility_RUTG_control_facility_RUTG_shared",
-              "local_RUTG_wan_access"
-            ]
-          }
-        ]
-      }
+      "gateway_zone": "facility_RUTG_gateway"
     },
     {
       "name": "SALT",
@@ -5011,7 +4992,7 @@
             "memory_amount_in_gb": "256"
           },
           "node": {
-            "speed": "10Tf",
+            "speed": "156.25Gf",
             "cores": 64,
             "memory_gb": 256,
             "private_link": {
@@ -5033,27 +5014,27 @@
         {
           "name": "local_SALT_cluster_SALT_small_1_management_cluster_SALT_small_1_compute",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_SALT_cluster_SALT_small_1_management_cluster_SALT_small_1_scratch",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_SALT_facility_SALT_control_cluster_SALT_small_1_management",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_SALT_facility_SALT_control_facility_SALT_shared",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_SALT_wan_access",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         }
       ],
       "routes": [
@@ -5134,51 +5115,50 @@
           "links": [
             "local_SALT_facility_SALT_control_facility_SALT_shared"
           ]
+        },
+        {
+          "src": "cluster_SALT_small_1_compute",
+          "dst": "facility_SALT_gateway",
+          "links": [
+            "local_SALT_cluster_SALT_small_1_management_cluster_SALT_small_1_compute",
+            "local_SALT_facility_SALT_control_cluster_SALT_small_1_management",
+            "local_SALT_wan_access"
+          ]
+        },
+        {
+          "src": "cluster_SALT_small_1_management",
+          "dst": "facility_SALT_gateway",
+          "links": [
+            "local_SALT_facility_SALT_control_cluster_SALT_small_1_management",
+            "local_SALT_wan_access"
+          ]
+        },
+        {
+          "src": "cluster_SALT_small_1_scratch",
+          "dst": "facility_SALT_gateway",
+          "links": [
+            "local_SALT_cluster_SALT_small_1_management_cluster_SALT_small_1_scratch",
+            "local_SALT_facility_SALT_control_cluster_SALT_small_1_management",
+            "local_SALT_wan_access"
+          ]
+        },
+        {
+          "src": "facility_SALT_control",
+          "dst": "facility_SALT_gateway",
+          "links": [
+            "local_SALT_wan_access"
+          ]
+        },
+        {
+          "src": "facility_SALT_shared",
+          "dst": "facility_SALT_gateway",
+          "links": [
+            "local_SALT_facility_SALT_control_facility_SALT_shared",
+            "local_SALT_wan_access"
+          ]
         }
       ],
-      "wan_gateway": {
-        "name": "SALT_router",
-        "attachment_zone": "facility_SALT_control",
-        "access_link": "local_SALT_wan_access",
-        "routes": [
-          {
-            "zone": "cluster_SALT_small_1_compute",
-            "links": [
-              "local_SALT_cluster_SALT_small_1_management_cluster_SALT_small_1_compute",
-              "local_SALT_facility_SALT_control_cluster_SALT_small_1_management",
-              "local_SALT_wan_access"
-            ]
-          },
-          {
-            "zone": "cluster_SALT_small_1_management",
-            "links": [
-              "local_SALT_facility_SALT_control_cluster_SALT_small_1_management",
-              "local_SALT_wan_access"
-            ]
-          },
-          {
-            "zone": "cluster_SALT_small_1_scratch",
-            "links": [
-              "local_SALT_cluster_SALT_small_1_management_cluster_SALT_small_1_scratch",
-              "local_SALT_facility_SALT_control_cluster_SALT_small_1_management",
-              "local_SALT_wan_access"
-            ]
-          },
-          {
-            "zone": "facility_SALT_control",
-            "links": [
-              "local_SALT_wan_access"
-            ]
-          },
-          {
-            "zone": "facility_SALT_shared",
-            "links": [
-              "local_SALT_facility_SALT_control_facility_SALT_shared",
-              "local_SALT_wan_access"
-            ]
-          }
-        ]
-      }
+      "gateway_zone": "facility_SALT_gateway"
     },
     {
       "name": "SEAT",
@@ -5270,7 +5250,7 @@
             "memory_amount_in_gb": "256"
           },
           "node": {
-            "speed": "10Tf",
+            "speed": "156.25Gf",
             "cores": 64,
             "memory_gb": 256,
             "private_link": {
@@ -5292,27 +5272,27 @@
         {
           "name": "local_SEAT_cluster_SEAT_small_1_management_cluster_SEAT_small_1_compute",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_SEAT_cluster_SEAT_small_1_management_cluster_SEAT_small_1_scratch",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_SEAT_facility_SEAT_control_cluster_SEAT_small_1_management",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_SEAT_facility_SEAT_control_facility_SEAT_shared",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_SEAT_wan_access",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         }
       ],
       "routes": [
@@ -5393,51 +5373,50 @@
           "links": [
             "local_SEAT_facility_SEAT_control_facility_SEAT_shared"
           ]
+        },
+        {
+          "src": "cluster_SEAT_small_1_compute",
+          "dst": "facility_SEAT_gateway",
+          "links": [
+            "local_SEAT_cluster_SEAT_small_1_management_cluster_SEAT_small_1_compute",
+            "local_SEAT_facility_SEAT_control_cluster_SEAT_small_1_management",
+            "local_SEAT_wan_access"
+          ]
+        },
+        {
+          "src": "cluster_SEAT_small_1_management",
+          "dst": "facility_SEAT_gateway",
+          "links": [
+            "local_SEAT_facility_SEAT_control_cluster_SEAT_small_1_management",
+            "local_SEAT_wan_access"
+          ]
+        },
+        {
+          "src": "cluster_SEAT_small_1_scratch",
+          "dst": "facility_SEAT_gateway",
+          "links": [
+            "local_SEAT_cluster_SEAT_small_1_management_cluster_SEAT_small_1_scratch",
+            "local_SEAT_facility_SEAT_control_cluster_SEAT_small_1_management",
+            "local_SEAT_wan_access"
+          ]
+        },
+        {
+          "src": "facility_SEAT_control",
+          "dst": "facility_SEAT_gateway",
+          "links": [
+            "local_SEAT_wan_access"
+          ]
+        },
+        {
+          "src": "facility_SEAT_shared",
+          "dst": "facility_SEAT_gateway",
+          "links": [
+            "local_SEAT_facility_SEAT_control_facility_SEAT_shared",
+            "local_SEAT_wan_access"
+          ]
         }
       ],
-      "wan_gateway": {
-        "name": "SEAT_router",
-        "attachment_zone": "facility_SEAT_control",
-        "access_link": "local_SEAT_wan_access",
-        "routes": [
-          {
-            "zone": "cluster_SEAT_small_1_compute",
-            "links": [
-              "local_SEAT_cluster_SEAT_small_1_management_cluster_SEAT_small_1_compute",
-              "local_SEAT_facility_SEAT_control_cluster_SEAT_small_1_management",
-              "local_SEAT_wan_access"
-            ]
-          },
-          {
-            "zone": "cluster_SEAT_small_1_management",
-            "links": [
-              "local_SEAT_facility_SEAT_control_cluster_SEAT_small_1_management",
-              "local_SEAT_wan_access"
-            ]
-          },
-          {
-            "zone": "cluster_SEAT_small_1_scratch",
-            "links": [
-              "local_SEAT_cluster_SEAT_small_1_management_cluster_SEAT_small_1_scratch",
-              "local_SEAT_facility_SEAT_control_cluster_SEAT_small_1_management",
-              "local_SEAT_wan_access"
-            ]
-          },
-          {
-            "zone": "facility_SEAT_control",
-            "links": [
-              "local_SEAT_wan_access"
-            ]
-          },
-          {
-            "zone": "facility_SEAT_shared",
-            "links": [
-              "local_SEAT_facility_SEAT_control_facility_SEAT_shared",
-              "local_SEAT_wan_access"
-            ]
-          }
-        ]
-      }
+      "gateway_zone": "facility_SEAT_gateway"
     },
     {
       "name": "SRI",
@@ -5529,7 +5508,7 @@
             "memory_amount_in_gb": "256"
           },
           "node": {
-            "speed": "10Tf",
+            "speed": "156.25Gf",
             "cores": 64,
             "memory_gb": 256,
             "private_link": {
@@ -5551,27 +5530,27 @@
         {
           "name": "local_SRI_cluster_SRI_small_1_management_cluster_SRI_small_1_compute",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_SRI_cluster_SRI_small_1_management_cluster_SRI_small_1_scratch",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_SRI_facility_SRI_control_cluster_SRI_small_1_management",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_SRI_facility_SRI_control_facility_SRI_shared",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_SRI_wan_access",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         }
       ],
       "routes": [
@@ -5652,51 +5631,50 @@
           "links": [
             "local_SRI_facility_SRI_control_facility_SRI_shared"
           ]
+        },
+        {
+          "src": "cluster_SRI_small_1_compute",
+          "dst": "facility_SRI_gateway",
+          "links": [
+            "local_SRI_cluster_SRI_small_1_management_cluster_SRI_small_1_compute",
+            "local_SRI_facility_SRI_control_cluster_SRI_small_1_management",
+            "local_SRI_wan_access"
+          ]
+        },
+        {
+          "src": "cluster_SRI_small_1_management",
+          "dst": "facility_SRI_gateway",
+          "links": [
+            "local_SRI_facility_SRI_control_cluster_SRI_small_1_management",
+            "local_SRI_wan_access"
+          ]
+        },
+        {
+          "src": "cluster_SRI_small_1_scratch",
+          "dst": "facility_SRI_gateway",
+          "links": [
+            "local_SRI_cluster_SRI_small_1_management_cluster_SRI_small_1_scratch",
+            "local_SRI_facility_SRI_control_cluster_SRI_small_1_management",
+            "local_SRI_wan_access"
+          ]
+        },
+        {
+          "src": "facility_SRI_control",
+          "dst": "facility_SRI_gateway",
+          "links": [
+            "local_SRI_wan_access"
+          ]
+        },
+        {
+          "src": "facility_SRI_shared",
+          "dst": "facility_SRI_gateway",
+          "links": [
+            "local_SRI_facility_SRI_control_facility_SRI_shared",
+            "local_SRI_wan_access"
+          ]
         }
       ],
-      "wan_gateway": {
-        "name": "SRI_router",
-        "attachment_zone": "facility_SRI_control",
-        "access_link": "local_SRI_wan_access",
-        "routes": [
-          {
-            "zone": "cluster_SRI_small_1_compute",
-            "links": [
-              "local_SRI_cluster_SRI_small_1_management_cluster_SRI_small_1_compute",
-              "local_SRI_facility_SRI_control_cluster_SRI_small_1_management",
-              "local_SRI_wan_access"
-            ]
-          },
-          {
-            "zone": "cluster_SRI_small_1_management",
-            "links": [
-              "local_SRI_facility_SRI_control_cluster_SRI_small_1_management",
-              "local_SRI_wan_access"
-            ]
-          },
-          {
-            "zone": "cluster_SRI_small_1_scratch",
-            "links": [
-              "local_SRI_cluster_SRI_small_1_management_cluster_SRI_small_1_scratch",
-              "local_SRI_facility_SRI_control_cluster_SRI_small_1_management",
-              "local_SRI_wan_access"
-            ]
-          },
-          {
-            "zone": "facility_SRI_control",
-            "links": [
-              "local_SRI_wan_access"
-            ]
-          },
-          {
-            "zone": "facility_SRI_shared",
-            "links": [
-              "local_SRI_facility_SRI_control_facility_SRI_shared",
-              "local_SRI_wan_access"
-            ]
-          }
-        ]
-      }
+      "gateway_zone": "facility_SRI_gateway"
     },
     {
       "name": "STAR",
@@ -5788,7 +5766,7 @@
             "memory_amount_in_gb": "256"
           },
           "node": {
-            "speed": "10Tf",
+            "speed": "156.25Gf",
             "cores": 64,
             "memory_gb": 256,
             "private_link": {
@@ -5810,27 +5788,27 @@
         {
           "name": "local_STAR_cluster_STAR_small_1_management_cluster_STAR_small_1_compute",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_STAR_cluster_STAR_small_1_management_cluster_STAR_small_1_scratch",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_STAR_facility_STAR_control_cluster_STAR_small_1_management",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_STAR_facility_STAR_control_facility_STAR_shared",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_STAR_wan_access",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         }
       ],
       "routes": [
@@ -5911,51 +5889,50 @@
           "links": [
             "local_STAR_facility_STAR_control_facility_STAR_shared"
           ]
+        },
+        {
+          "src": "cluster_STAR_small_1_compute",
+          "dst": "facility_STAR_gateway",
+          "links": [
+            "local_STAR_cluster_STAR_small_1_management_cluster_STAR_small_1_compute",
+            "local_STAR_facility_STAR_control_cluster_STAR_small_1_management",
+            "local_STAR_wan_access"
+          ]
+        },
+        {
+          "src": "cluster_STAR_small_1_management",
+          "dst": "facility_STAR_gateway",
+          "links": [
+            "local_STAR_facility_STAR_control_cluster_STAR_small_1_management",
+            "local_STAR_wan_access"
+          ]
+        },
+        {
+          "src": "cluster_STAR_small_1_scratch",
+          "dst": "facility_STAR_gateway",
+          "links": [
+            "local_STAR_cluster_STAR_small_1_management_cluster_STAR_small_1_scratch",
+            "local_STAR_facility_STAR_control_cluster_STAR_small_1_management",
+            "local_STAR_wan_access"
+          ]
+        },
+        {
+          "src": "facility_STAR_control",
+          "dst": "facility_STAR_gateway",
+          "links": [
+            "local_STAR_wan_access"
+          ]
+        },
+        {
+          "src": "facility_STAR_shared",
+          "dst": "facility_STAR_gateway",
+          "links": [
+            "local_STAR_facility_STAR_control_facility_STAR_shared",
+            "local_STAR_wan_access"
+          ]
         }
       ],
-      "wan_gateway": {
-        "name": "STAR_router",
-        "attachment_zone": "facility_STAR_control",
-        "access_link": "local_STAR_wan_access",
-        "routes": [
-          {
-            "zone": "cluster_STAR_small_1_compute",
-            "links": [
-              "local_STAR_cluster_STAR_small_1_management_cluster_STAR_small_1_compute",
-              "local_STAR_facility_STAR_control_cluster_STAR_small_1_management",
-              "local_STAR_wan_access"
-            ]
-          },
-          {
-            "zone": "cluster_STAR_small_1_management",
-            "links": [
-              "local_STAR_facility_STAR_control_cluster_STAR_small_1_management",
-              "local_STAR_wan_access"
-            ]
-          },
-          {
-            "zone": "cluster_STAR_small_1_scratch",
-            "links": [
-              "local_STAR_cluster_STAR_small_1_management_cluster_STAR_small_1_scratch",
-              "local_STAR_facility_STAR_control_cluster_STAR_small_1_management",
-              "local_STAR_wan_access"
-            ]
-          },
-          {
-            "zone": "facility_STAR_control",
-            "links": [
-              "local_STAR_wan_access"
-            ]
-          },
-          {
-            "zone": "facility_STAR_shared",
-            "links": [
-              "local_STAR_facility_STAR_control_facility_STAR_shared",
-              "local_STAR_wan_access"
-            ]
-          }
-        ]
-      }
+      "gateway_zone": "facility_STAR_gateway"
     },
     {
       "name": "TACC",
@@ -6047,7 +6024,7 @@
             "memory_amount_in_gb": "256"
           },
           "node": {
-            "speed": "10Tf",
+            "speed": "156.25Gf",
             "cores": 64,
             "memory_gb": 256,
             "private_link": {
@@ -6069,27 +6046,27 @@
         {
           "name": "local_TACC_cluster_TACC_small_1_management_cluster_TACC_small_1_compute",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_TACC_cluster_TACC_small_1_management_cluster_TACC_small_1_scratch",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_TACC_facility_TACC_control_cluster_TACC_small_1_management",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_TACC_facility_TACC_control_facility_TACC_shared",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_TACC_wan_access",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         }
       ],
       "routes": [
@@ -6170,51 +6147,50 @@
           "links": [
             "local_TACC_facility_TACC_control_facility_TACC_shared"
           ]
+        },
+        {
+          "src": "cluster_TACC_small_1_compute",
+          "dst": "facility_TACC_gateway",
+          "links": [
+            "local_TACC_cluster_TACC_small_1_management_cluster_TACC_small_1_compute",
+            "local_TACC_facility_TACC_control_cluster_TACC_small_1_management",
+            "local_TACC_wan_access"
+          ]
+        },
+        {
+          "src": "cluster_TACC_small_1_management",
+          "dst": "facility_TACC_gateway",
+          "links": [
+            "local_TACC_facility_TACC_control_cluster_TACC_small_1_management",
+            "local_TACC_wan_access"
+          ]
+        },
+        {
+          "src": "cluster_TACC_small_1_scratch",
+          "dst": "facility_TACC_gateway",
+          "links": [
+            "local_TACC_cluster_TACC_small_1_management_cluster_TACC_small_1_scratch",
+            "local_TACC_facility_TACC_control_cluster_TACC_small_1_management",
+            "local_TACC_wan_access"
+          ]
+        },
+        {
+          "src": "facility_TACC_control",
+          "dst": "facility_TACC_gateway",
+          "links": [
+            "local_TACC_wan_access"
+          ]
+        },
+        {
+          "src": "facility_TACC_shared",
+          "dst": "facility_TACC_gateway",
+          "links": [
+            "local_TACC_facility_TACC_control_facility_TACC_shared",
+            "local_TACC_wan_access"
+          ]
         }
       ],
-      "wan_gateway": {
-        "name": "TACC_router",
-        "attachment_zone": "facility_TACC_control",
-        "access_link": "local_TACC_wan_access",
-        "routes": [
-          {
-            "zone": "cluster_TACC_small_1_compute",
-            "links": [
-              "local_TACC_cluster_TACC_small_1_management_cluster_TACC_small_1_compute",
-              "local_TACC_facility_TACC_control_cluster_TACC_small_1_management",
-              "local_TACC_wan_access"
-            ]
-          },
-          {
-            "zone": "cluster_TACC_small_1_management",
-            "links": [
-              "local_TACC_facility_TACC_control_cluster_TACC_small_1_management",
-              "local_TACC_wan_access"
-            ]
-          },
-          {
-            "zone": "cluster_TACC_small_1_scratch",
-            "links": [
-              "local_TACC_cluster_TACC_small_1_management_cluster_TACC_small_1_scratch",
-              "local_TACC_facility_TACC_control_cluster_TACC_small_1_management",
-              "local_TACC_wan_access"
-            ]
-          },
-          {
-            "zone": "facility_TACC_control",
-            "links": [
-              "local_TACC_wan_access"
-            ]
-          },
-          {
-            "zone": "facility_TACC_shared",
-            "links": [
-              "local_TACC_facility_TACC_control_facility_TACC_shared",
-              "local_TACC_wan_access"
-            ]
-          }
-        ]
-      }
+      "gateway_zone": "facility_TACC_gateway"
     },
     {
       "name": "UCSD",
@@ -6306,7 +6282,7 @@
             "memory_amount_in_gb": "256"
           },
           "node": {
-            "speed": "10Tf",
+            "speed": "156.25Gf",
             "cores": 64,
             "memory_gb": 256,
             "private_link": {
@@ -6328,27 +6304,27 @@
         {
           "name": "local_UCSD_cluster_UCSD_small_1_management_cluster_UCSD_small_1_compute",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_UCSD_cluster_UCSD_small_1_management_cluster_UCSD_small_1_scratch",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_UCSD_facility_UCSD_control_cluster_UCSD_small_1_management",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_UCSD_facility_UCSD_control_facility_UCSD_shared",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_UCSD_wan_access",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         }
       ],
       "routes": [
@@ -6429,51 +6405,50 @@
           "links": [
             "local_UCSD_facility_UCSD_control_facility_UCSD_shared"
           ]
+        },
+        {
+          "src": "cluster_UCSD_small_1_compute",
+          "dst": "facility_UCSD_gateway",
+          "links": [
+            "local_UCSD_cluster_UCSD_small_1_management_cluster_UCSD_small_1_compute",
+            "local_UCSD_facility_UCSD_control_cluster_UCSD_small_1_management",
+            "local_UCSD_wan_access"
+          ]
+        },
+        {
+          "src": "cluster_UCSD_small_1_management",
+          "dst": "facility_UCSD_gateway",
+          "links": [
+            "local_UCSD_facility_UCSD_control_cluster_UCSD_small_1_management",
+            "local_UCSD_wan_access"
+          ]
+        },
+        {
+          "src": "cluster_UCSD_small_1_scratch",
+          "dst": "facility_UCSD_gateway",
+          "links": [
+            "local_UCSD_cluster_UCSD_small_1_management_cluster_UCSD_small_1_scratch",
+            "local_UCSD_facility_UCSD_control_cluster_UCSD_small_1_management",
+            "local_UCSD_wan_access"
+          ]
+        },
+        {
+          "src": "facility_UCSD_control",
+          "dst": "facility_UCSD_gateway",
+          "links": [
+            "local_UCSD_wan_access"
+          ]
+        },
+        {
+          "src": "facility_UCSD_shared",
+          "dst": "facility_UCSD_gateway",
+          "links": [
+            "local_UCSD_facility_UCSD_control_facility_UCSD_shared",
+            "local_UCSD_wan_access"
+          ]
         }
       ],
-      "wan_gateway": {
-        "name": "UCSD_router",
-        "attachment_zone": "facility_UCSD_control",
-        "access_link": "local_UCSD_wan_access",
-        "routes": [
-          {
-            "zone": "cluster_UCSD_small_1_compute",
-            "links": [
-              "local_UCSD_cluster_UCSD_small_1_management_cluster_UCSD_small_1_compute",
-              "local_UCSD_facility_UCSD_control_cluster_UCSD_small_1_management",
-              "local_UCSD_wan_access"
-            ]
-          },
-          {
-            "zone": "cluster_UCSD_small_1_management",
-            "links": [
-              "local_UCSD_facility_UCSD_control_cluster_UCSD_small_1_management",
-              "local_UCSD_wan_access"
-            ]
-          },
-          {
-            "zone": "cluster_UCSD_small_1_scratch",
-            "links": [
-              "local_UCSD_cluster_UCSD_small_1_management_cluster_UCSD_small_1_scratch",
-              "local_UCSD_facility_UCSD_control_cluster_UCSD_small_1_management",
-              "local_UCSD_wan_access"
-            ]
-          },
-          {
-            "zone": "facility_UCSD_control",
-            "links": [
-              "local_UCSD_wan_access"
-            ]
-          },
-          {
-            "zone": "facility_UCSD_shared",
-            "links": [
-              "local_UCSD_facility_UCSD_control_facility_UCSD_shared",
-              "local_UCSD_wan_access"
-            ]
-          }
-        ]
-      }
+      "gateway_zone": "facility_UCSD_gateway"
     },
     {
       "name": "UTAH",
@@ -6565,7 +6540,7 @@
             "memory_amount_in_gb": "256"
           },
           "node": {
-            "speed": "10Tf",
+            "speed": "156.25Gf",
             "cores": 64,
             "memory_gb": 256,
             "private_link": {
@@ -6587,27 +6562,27 @@
         {
           "name": "local_UTAH_cluster_UTAH_small_1_management_cluster_UTAH_small_1_compute",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_UTAH_cluster_UTAH_small_1_management_cluster_UTAH_small_1_scratch",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_UTAH_facility_UTAH_control_cluster_UTAH_small_1_management",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_UTAH_facility_UTAH_control_facility_UTAH_shared",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_UTAH_wan_access",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         }
       ],
       "routes": [
@@ -6688,51 +6663,50 @@
           "links": [
             "local_UTAH_facility_UTAH_control_facility_UTAH_shared"
           ]
+        },
+        {
+          "src": "cluster_UTAH_small_1_compute",
+          "dst": "facility_UTAH_gateway",
+          "links": [
+            "local_UTAH_cluster_UTAH_small_1_management_cluster_UTAH_small_1_compute",
+            "local_UTAH_facility_UTAH_control_cluster_UTAH_small_1_management",
+            "local_UTAH_wan_access"
+          ]
+        },
+        {
+          "src": "cluster_UTAH_small_1_management",
+          "dst": "facility_UTAH_gateway",
+          "links": [
+            "local_UTAH_facility_UTAH_control_cluster_UTAH_small_1_management",
+            "local_UTAH_wan_access"
+          ]
+        },
+        {
+          "src": "cluster_UTAH_small_1_scratch",
+          "dst": "facility_UTAH_gateway",
+          "links": [
+            "local_UTAH_cluster_UTAH_small_1_management_cluster_UTAH_small_1_scratch",
+            "local_UTAH_facility_UTAH_control_cluster_UTAH_small_1_management",
+            "local_UTAH_wan_access"
+          ]
+        },
+        {
+          "src": "facility_UTAH_control",
+          "dst": "facility_UTAH_gateway",
+          "links": [
+            "local_UTAH_wan_access"
+          ]
+        },
+        {
+          "src": "facility_UTAH_shared",
+          "dst": "facility_UTAH_gateway",
+          "links": [
+            "local_UTAH_facility_UTAH_control_facility_UTAH_shared",
+            "local_UTAH_wan_access"
+          ]
         }
       ],
-      "wan_gateway": {
-        "name": "UTAH_router",
-        "attachment_zone": "facility_UTAH_control",
-        "access_link": "local_UTAH_wan_access",
-        "routes": [
-          {
-            "zone": "cluster_UTAH_small_1_compute",
-            "links": [
-              "local_UTAH_cluster_UTAH_small_1_management_cluster_UTAH_small_1_compute",
-              "local_UTAH_facility_UTAH_control_cluster_UTAH_small_1_management",
-              "local_UTAH_wan_access"
-            ]
-          },
-          {
-            "zone": "cluster_UTAH_small_1_management",
-            "links": [
-              "local_UTAH_facility_UTAH_control_cluster_UTAH_small_1_management",
-              "local_UTAH_wan_access"
-            ]
-          },
-          {
-            "zone": "cluster_UTAH_small_1_scratch",
-            "links": [
-              "local_UTAH_cluster_UTAH_small_1_management_cluster_UTAH_small_1_scratch",
-              "local_UTAH_facility_UTAH_control_cluster_UTAH_small_1_management",
-              "local_UTAH_wan_access"
-            ]
-          },
-          {
-            "zone": "facility_UTAH_control",
-            "links": [
-              "local_UTAH_wan_access"
-            ]
-          },
-          {
-            "zone": "facility_UTAH_shared",
-            "links": [
-              "local_UTAH_facility_UTAH_control_facility_UTAH_shared",
-              "local_UTAH_wan_access"
-            ]
-          }
-        ]
-      }
+      "gateway_zone": "facility_UTAH_gateway"
     },
     {
       "name": "WASH",
@@ -6824,7 +6798,7 @@
             "memory_amount_in_gb": "256"
           },
           "node": {
-            "speed": "10Tf",
+            "speed": "156.25Gf",
             "cores": 64,
             "memory_gb": 256,
             "private_link": {
@@ -6846,27 +6820,27 @@
         {
           "name": "local_WASH_cluster_WASH_small_1_management_cluster_WASH_small_1_compute",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_WASH_cluster_WASH_small_1_management_cluster_WASH_small_1_scratch",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_WASH_facility_WASH_control_cluster_WASH_small_1_management",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_WASH_facility_WASH_control_facility_WASH_shared",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_WASH_wan_access",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         }
       ],
       "routes": [
@@ -6947,51 +6921,50 @@
           "links": [
             "local_WASH_facility_WASH_control_facility_WASH_shared"
           ]
+        },
+        {
+          "src": "cluster_WASH_small_1_compute",
+          "dst": "facility_WASH_gateway",
+          "links": [
+            "local_WASH_cluster_WASH_small_1_management_cluster_WASH_small_1_compute",
+            "local_WASH_facility_WASH_control_cluster_WASH_small_1_management",
+            "local_WASH_wan_access"
+          ]
+        },
+        {
+          "src": "cluster_WASH_small_1_management",
+          "dst": "facility_WASH_gateway",
+          "links": [
+            "local_WASH_facility_WASH_control_cluster_WASH_small_1_management",
+            "local_WASH_wan_access"
+          ]
+        },
+        {
+          "src": "cluster_WASH_small_1_scratch",
+          "dst": "facility_WASH_gateway",
+          "links": [
+            "local_WASH_cluster_WASH_small_1_management_cluster_WASH_small_1_scratch",
+            "local_WASH_facility_WASH_control_cluster_WASH_small_1_management",
+            "local_WASH_wan_access"
+          ]
+        },
+        {
+          "src": "facility_WASH_control",
+          "dst": "facility_WASH_gateway",
+          "links": [
+            "local_WASH_wan_access"
+          ]
+        },
+        {
+          "src": "facility_WASH_shared",
+          "dst": "facility_WASH_gateway",
+          "links": [
+            "local_WASH_facility_WASH_control_facility_WASH_shared",
+            "local_WASH_wan_access"
+          ]
         }
       ],
-      "wan_gateway": {
-        "name": "WASH_router",
-        "attachment_zone": "facility_WASH_control",
-        "access_link": "local_WASH_wan_access",
-        "routes": [
-          {
-            "zone": "cluster_WASH_small_1_compute",
-            "links": [
-              "local_WASH_cluster_WASH_small_1_management_cluster_WASH_small_1_compute",
-              "local_WASH_facility_WASH_control_cluster_WASH_small_1_management",
-              "local_WASH_wan_access"
-            ]
-          },
-          {
-            "zone": "cluster_WASH_small_1_management",
-            "links": [
-              "local_WASH_facility_WASH_control_cluster_WASH_small_1_management",
-              "local_WASH_wan_access"
-            ]
-          },
-          {
-            "zone": "cluster_WASH_small_1_scratch",
-            "links": [
-              "local_WASH_cluster_WASH_small_1_management_cluster_WASH_small_1_scratch",
-              "local_WASH_facility_WASH_control_cluster_WASH_small_1_management",
-              "local_WASH_wan_access"
-            ]
-          },
-          {
-            "zone": "facility_WASH_control",
-            "links": [
-              "local_WASH_wan_access"
-            ]
-          },
-          {
-            "zone": "facility_WASH_shared",
-            "links": [
-              "local_WASH_facility_WASH_control_facility_WASH_shared",
-              "local_WASH_wan_access"
-            ]
-          }
-        ]
-      }
+      "gateway_zone": "facility_WASH_gateway"
     }
   ],
   "storage_systems": [],
@@ -7009,7 +6982,7 @@
     {
       "name": "fabric_ATLA_STAR",
       "bandwidth": "100Gbps",
-      "latency": "10ms"
+      "latency": "7.844ms"
     },
     {
       "name": "fabric_ATLA_WASH",
@@ -7034,7 +7007,7 @@
     {
       "name": "fabric_EDUKY_STAR",
       "bandwidth": "10Gbps",
-      "latency": "10ms"
+      "latency": "4.407ms"
     },
     {
       "name": "fabric_GATECH_WASH",
@@ -7094,7 +7067,7 @@
     {
       "name": "fabric_MASS_NEWY",
       "bandwidth": "100Gbps",
-      "latency": "10ms"
+      "latency": "1.57ms"
     },
     {
       "name": "fabric_MAX_WASH",
@@ -7139,7 +7112,7 @@
     {
       "name": "fabric_SALT_SEAT",
       "bandwidth": "100Gbps",
-      "latency": "10ms"
+      "latency": "8.828ms"
     },
     {
       "name": "fabric_SALT_STAR",
@@ -7154,12 +7127,12 @@
     {
       "name": "fabric_STAR_TACC",
       "bandwidth": "10Gbps",
-      "latency": "10ms"
+      "latency": "12.327ms"
     },
     {
       "name": "fabric_STAR_WASH",
       "bandwidth": "100Gbps",
-      "latency": "10ms"
+      "latency": "8.45ms"
     }
   ],
   "routes": [
@@ -10597,7 +10570,6 @@
       "size": "500TB"
     }
   ],
-  "swarm_platform_schema_version": 1,
   "swarm": {
     "memory": {
       "unit": "GB",

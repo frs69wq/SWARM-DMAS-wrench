@@ -33,11 +33,11 @@
     },
     "facility_network": {
       "bandwidth": "100Gbps",
-      "latency": "0.5ms"
+      "latency": "0.01ms"
     },
     "wan_gateway_access": {
       "bandwidth": "100Gbps",
-      "latency": "0.5ms"
+      "latency": "0.01ms"
     },
     "cluster_generation": {
       "profile": "small",
@@ -54,7 +54,7 @@
       },
       "compute_nodes": {
         "count": 8,
-        "speed": "10Tf",
+        "speed": "156.25Gf",
         "cores": 64,
         "memory_gb": 256
       },
@@ -84,7 +84,7 @@
         },
         "access": {
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         }
       }
     }

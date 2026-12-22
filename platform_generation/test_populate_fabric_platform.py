@@ -130,29 +130,33 @@ class PopulateFabricPlatformTests(unittest.TestCase):
         spec["defaults"]["wan_gateway_access"] = {"bandwidth": "40Gbps", "latency": "0.25ms"}
         spec["facilities"] = {"DALL": {"wan_gateway_access": {"bandwidth": "50Gbps"}}}
         platform = populate_platform(small_wan(), spec)
-        self.assertEqual(platform["swarm_platform_schema_version"], 1)
+        self.assertNotIn("gateway_zone", original["facilities"][0])
         for field in ("links", "routes", "filesystems", "swarm"):
             self.assertEqual(platform[field], original[field])
         for old, new in zip(original["facilities"], platform["facilities"]):
-            for field in ("name", "clusters", "storage_systems", "routes"):
+            for field in ("name", "clusters", "storage_systems"):
                 self.assertEqual(new[field], old[field])
             self.assertEqual(new["links"][:-1], old["links"])
             access = new["links"][-1]
             self.assertEqual(access["bandwidth"], "50Gbps" if new["name"] == "DALL" else "40Gbps")
             self.assertEqual(access["latency"], "0.25ms")
-            gateway = new["wan_gateway"]
-            attachment = gateway["attachment_zone"]
-            self.assertEqual(gateway["access_link"], access["name"])
-            self.assertEqual(gateway["name"], new["name"] + "_router")
+            gateway = new["gateway_zone"]
+            self.assertEqual(gateway, f"facility_{new['name']}_gateway")
+            # Local routes are kept as is, followed by one route from each zone to the gateway zone
+            local_routes = new["routes"][: len(old["routes"])]
+            gateway_routes = new["routes"][len(old["routes"]):]
+            self.assertEqual(local_routes, old["routes"])
             paths = {}
-            for route in new["routes"]:
+            for route in local_routes:
                 paths[route["src"], route["dst"]] = route["links"]
                 paths[route["dst"], route["src"]] = list(reversed(route["links"]))
+            attachment = f"facility_{new['name']}_control"
             nodes = {zone["name"] for zone in new["clusters"] + new["storage_systems"]}
-            self.assertEqual({route["zone"] for route in gateway["routes"]}, nodes)
-            self.assertEqual(len(gateway["routes"]), len(nodes))
-            for route in gateway["routes"]:
-                expected = [] if route["zone"] == attachment else paths[route["zone"], attachment]
+            self.assertIn(attachment, nodes)
+            self.assertEqual([route["src"] for route in gateway_routes], sorted(nodes))
+            for route in gateway_routes:
+                self.assertEqual(route["dst"], gateway)
+                expected = [] if route["src"] == attachment else paths[route["src"], attachment]
                 self.assertEqual(route["links"], expected + [access["name"]])
 
     def test_invalid_gateway_latency_is_rejected(self):

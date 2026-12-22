@@ -7,14 +7,13 @@
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <limits>
 #include <map>
+#include <optional>
 #include <set>
+#include <stdexcept>
 #include <string>
 #include <vector>
-
-#include "FacilityZone.hpp"
-#include "StorageBindings.hpp"
-#include "ResourceMetadata.hpp"
 
 #include <nlohmann/json.hpp>
 
@@ -52,11 +51,50 @@ std::string get_config_path()
 std::map<std::string, std::shared_ptr<sgfs::Storage>> storage_map;
 std::map<std::string, sg4::NetZone*> zone_map;
 std::map<std::string, const sg4::Link*> link_map;
-swarm_platform::StorageBindings storage_bindings;
 
-extern "C" const swarm_platform::StorageBindings* swarm_storage_bindings_v1()
+// Look up a named element and fail with a clear message when the name is unknown (operator[] would silently insert
+// a null pointer, which only surfaces later as a crash or a wrong route).
+template <typename T>
+const T& lookup(const std::map<std::string, T>& map, const std::string& name, const std::string& kind)
 {
-  return &storage_bindings;
+  const auto it = map.find(name);
+  if (it == map.end())
+    throw std::invalid_argument("Unknown " + kind + ": '" + name + "'");
+  return it->second;
+}
+
+// Optional memory size, as a positive integer number of GB
+std::optional<int> get_memory_gb(const json& config, const std::string& key, const std::string& context)
+{
+  if (!config.contains(key))
+    return std::nullopt;
+  const auto& value = config.at(key);
+  if (!value.is_number_integer() || value.get<long long>() <= 0 ||
+      value.get<long long>() > std::numeric_limits<int>::max())
+    throw std::invalid_argument(context + "." + key + " must be a positive integer (GB)");
+  return value.get<int>();
+}
+
+// Memory is exposed as the "mem" host property, which WRENCH reads as the host's RAM capacity
+void set_host_memory(sg4::Host* host, const std::optional<int>& memory_gb)
+{
+  if (memory_gb)
+    host->set_property("mem", std::to_string(*memory_gb) + "GB");
+}
+
+// Copy an optional object of string key/value pairs onto a netzone
+void set_zone_properties(sg4::NetZone* zone, const json& config)
+{
+  if (!config.contains("properties"))
+    return;
+  const auto& properties = config.at("properties");
+  if (!properties.is_object())
+    throw std::invalid_argument(zone->get_name() + ".properties must be an object of strings");
+  for (const auto& [key, value] : properties.items()) {
+    if (!value.is_string())
+      throw std::invalid_argument(zone->get_name() + ".properties." + key + " must be a string");
+    zone->set_property(key, value.get<std::string>());
+  }
 }
 
 void create_storage_system_zone(sg4::NetZone* parent, const json& storage_config)
@@ -73,7 +111,7 @@ void create_storage_system_zone(sg4::NetZone* parent, const json& storage_config
   // Create server host
   const std::string server_speed = storage_config["server_speed"];
   auto* server = zone->add_host(server_name, server_speed);
-  swarm_platform::set_memory(server, swarm_platform::memory_gb(storage_config, "server_memory_gb", name));
+  set_host_memory(server, get_memory_gb(storage_config, "server_memory_gb", name));
 
   // Create storage
   const std::string storage_type = storage_config["type"];
@@ -109,6 +147,7 @@ void create_cluster_zone(sg4::NetZone* parent, const json& cluster_config)
 
   auto* cluster  = parent->add_netzone_star(name);
   zone_map[name] = cluster;
+  set_zone_properties(cluster, cluster_config);
 
   // Create backbone
   const auto& backbone_cfg       = cluster_config["backbone"];
@@ -119,8 +158,7 @@ void create_cluster_zone(sg4::NetZone* parent, const json& cluster_config)
 
   // Node configuration
   const auto& node_cfg = cluster_config["node"];
-  const auto host_memory = swarm_platform::memory_gb(node_cfg, "memory_gb", name + ".node");
-  swarm_platform::apply_cluster_properties(cluster, cluster_config, host_memory);
+  const auto host_memory_gb = get_memory_gb(node_cfg, "memory_gb", name + ".node");
 
   const std::string host_speed = node_cfg["speed"];
   int host_cores               = node_cfg["cores"];
@@ -150,7 +188,7 @@ void create_cluster_zone(sg4::NetZone* parent, const json& cluster_config)
   for (int i = 0; i < count; i++) {
     std::string hostname = prefix + std::to_string(i) + suffix;
     auto* host           = cluster->add_host(hostname, host_speed)->set_core_count(host_cores);
-    swarm_platform::set_memory(host, host_memory);
+    set_host_memory(host, host_memory_gb);
 
     // Create node storage if configured (always OneDisk for node-local storage)
     if (has_storage) {
@@ -196,12 +234,12 @@ void create_routes(sg4::NetZone* datacenter, const json& routes_config)
     const std::string src_name  = route_cfg["src"];
     const std::string dst_name  = route_cfg["dst"];
 
-    auto* src_zone = zone_map.at(src_name);
-    auto* dst_zone = zone_map.at(dst_name);
+    auto* src_zone = lookup(zone_map, src_name, "zone");
+    auto* dst_zone = lookup(zone_map, dst_name, "zone");
 
     std::vector<sg4::LinkInRoute> route_links;
     for (const auto& link_name : route_cfg["links"]) {
-      route_links.emplace_back(link_map.at(link_name.get<std::string>()));
+      route_links.emplace_back(lookup(link_map, link_name.get<std::string>(), "link"));
     }
 
     datacenter->add_route(src_zone, dst_zone, route_links);
@@ -223,10 +261,9 @@ void create_filesystems(const json& filesystems_config, const json& platform_con
       const std::string storage_system_name = fs_cfg["storage_system"];
       const std::string storage_name        = storage_system_name + "_storage";
 
-      auto* zone = zone_map[storage_system_name];
-      fs->mount_partition(mount_point_pattern, storage_map[storage_name], size);
+      auto* zone = lookup(zone_map, storage_system_name, "storage system");
+      fs->mount_partition(mount_point_pattern, lookup(storage_map, storage_name, "storage"), size);
       sgfs::FileSystem::register_file_system(zone, fs);
-      storage_bindings.push_back({fs, storage_map.at(storage_name), mount_point_pattern});
 
     } else if (fs_cfg.contains("cluster")) {
       // Filesystem on a cluster (per-node partitions)
@@ -264,10 +301,10 @@ void create_filesystems(const json& filesystems_config, const json& platform_con
           mount_point.replace(pos, 10, hostname);
         }
 
-        fs->mount_partition(mount_point, storage_map[storage_name], size);
+        fs->mount_partition(mount_point, lookup(storage_map, storage_name, "node storage"), size);
       }
 
-      auto* zone = zone_map[cluster_name];
+      auto* zone = lookup(zone_map, cluster_name, "cluster");
       sgfs::FileSystem::register_file_system(zone, fs);
     }
   }
@@ -284,25 +321,12 @@ void load_platform(const sg4::Engine& e)
 
   json config = json::parse(config_file);
 
-  if (config.contains("swarm_platform_schema_version") && config.at("swarm_platform_schema_version") != 1)
-    throw std::invalid_argument("Unsupported SWARM platform schema version");
-
-  // Legacy facilities use Full routing; gateway facilities use our explicit
-  // child-zone/router routing extension.
+  // Process each facility (always uses Full routing)
   for (const auto& dc_config : config["facilities"]) {
     const std::string dc_name    = dc_config["name"];
-    const bool has_gateway = dc_config.contains("wan_gateway");
-    if (has_gateway && !config.contains("swarm_platform_schema_version"))
-      throw std::invalid_argument("wan_gateway requires swarm_platform_schema_version=1");
-    sg4::NetZone* datacenter;
-    if (has_gateway) {
-      auto* facility = new swarm_platform::FacilityZone(dc_name);
-      facility->set_parent(e.get_netzone_root()->get_impl());
-      datacenter = facility->get_iface();
-    } else {
-      datacenter = e.get_netzone_root()->add_netzone_full(dc_name);
-    }
+    sg4::NetZone* datacenter     = e.get_netzone_root()->add_netzone_full(dc_name);
     zone_map[dc_name] = datacenter;
+    const std::string router_name = dc_name + "_router";
 
     // Create storage system zones
     if (dc_config.contains("storage_systems")) {
@@ -323,46 +347,41 @@ void load_platform(const sg4::Engine& e)
       create_inter_zone_links(datacenter, dc_config["links"]);
     }
 
+    // Add the gateway router for inter-facility routing. With "gateway_zone", the router is placed in a child zone
+    // of that name, which the facility's routes reach like any other zone, so that traffic leaving the facility
+    // crosses the links of those routes. Otherwise, the router sits directly in the facility zone.
+    sg4::NetZone* gateway_zone = nullptr;
+    if (dc_config.contains("gateway_zone")) {
+      const std::string gateway_zone_name = dc_config["gateway_zone"];
+      if (zone_map.count(gateway_zone_name))
+        throw std::invalid_argument("Gateway zone name '" + gateway_zone_name + "' is already used");
+      gateway_zone = datacenter->add_netzone_full(gateway_zone_name);
+      gateway_zone->set_gateway(gateway_zone->add_router(router_name));
+      gateway_zone->seal();
+      zone_map[gateway_zone_name] = gateway_zone;
+      datacenter->set_gateway(gateway_zone->get_gateway());
+    } else {
+      datacenter->set_gateway(datacenter->add_router(router_name));
+    }
+
     // Create routes between zones
     if (dc_config.contains("routes")) {
       create_routes(datacenter, dc_config["routes"]);
     }
 
-    // Add gateway router for inter-facility routing
-    const std::string router_name = has_gateway ? dc_config.at("wan_gateway").at("name").get<std::string>()
-                                              : dc_name + "_router";
-    auto* router = datacenter->add_router(router_name);
-    datacenter->set_gateway(router);
-    if (has_gateway) {
-      const auto& gateway = dc_config.at("wan_gateway");
-      const auto& attachment = gateway.at("attachment_zone").get<std::string>();
-      const auto attachment_it = zone_map.find(attachment);
-      if (attachment_it == zone_map.end() || attachment_it->second->get_parent() != datacenter)
-        throw std::invalid_argument("Unknown or non-local gateway attachment: " + attachment);
-      const auto& access_name = gateway.at("access_link").get<std::string>();
-      const auto access_it = link_map.find(access_name);
-      if (access_it == link_map.end() || access_it->second->get_englobing_zone() != datacenter)
-        throw std::invalid_argument("Unknown or non-local gateway access link: " + access_name);
-      const auto* access = access_it->second;
+    // Every other zone of the facility needs a route to the gateway zone to reach other facilities
+    if (gateway_zone) {
       std::set<std::string> connected;
-      for (const auto& route : gateway.at("routes")) {
-        const auto name = route.at("zone").get<std::string>();
-        const auto child_it = zone_map.find(name);
-        if (child_it == zone_map.end() || child_it->second->get_parent() != datacenter || !connected.insert(name).second)
-          throw std::invalid_argument("Invalid or duplicate gateway route for " + name);
-        auto* child = child_it->second;
-        std::vector<sg4::LinkInRoute> path;
-        for (const auto& link_name : route.at("links"))
-          path.emplace_back(link_map.at(link_name.get<std::string>()));
-        if (path.empty() || path.back().get_link() != access)
-          throw std::invalid_argument("Gateway route must end with the configured access link");
-        // FullZone cannot mix a child netzone and a parent router. Our local
-        // facility routing implementation supports this explicit boundary.
-        datacenter->get_impl()->add_route(child->get_netpoint(), router, child->get_gateway(), router, path, true);
+      for (const auto& route_cfg : dc_config.value("routes", json::array())) {
+        if (route_cfg["dst"] == gateway_zone->get_name())
+          connected.insert(route_cfg["src"].get<std::string>());
+        else if (route_cfg["src"] == gateway_zone->get_name())
+          connected.insert(route_cfg["dst"].get<std::string>());
       }
       for (const auto* child : datacenter->get_children())
-        if (!connected.count(child->get_name()))
-          throw std::invalid_argument("Missing gateway route for " + child->get_name());
+        if (child != gateway_zone && !connected.count(child->get_name()))
+          throw std::invalid_argument("Zone '" + child->get_name() + "' of facility '" + dc_name +
+                                      "' has no route to gateway zone '" + gateway_zone->get_name() + "'");
     }
 
     datacenter->seal();
@@ -391,12 +410,12 @@ void load_platform(const sg4::Engine& e)
     for (const auto& route_cfg : config["routes"]) {
       const std::string src_name = route_cfg["src"];
       const std::string dst_name = route_cfg["dst"];
-      auto* src_zone = zone_map[src_name];
-      auto* dst_zone = zone_map[dst_name];
+      auto* src_zone = lookup(zone_map, src_name, "zone");
+      auto* dst_zone = lookup(zone_map, dst_name, "zone");
 
       std::vector<sg4::LinkInRoute> route_links;
       for (const auto& link_name : route_cfg["links"]) {
-        route_links.emplace_back(link_map[link_name.get<std::string>()]);
+        route_links.emplace_back(lookup(link_map, link_name.get<std::string>(), "link"));
       }
 
       e.get_netzone_root()->add_route(src_zone, dst_zone, route_links, true);  // symmetric = true

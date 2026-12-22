@@ -1,4 +1,4 @@
-"""Ensure malformed gateway descriptions fail explicitly during loading."""
+"""Ensure malformed gateway zones and routes fail explicitly during loading."""
 import copy
 import json
 import os
@@ -18,21 +18,20 @@ def main():
         mutate(data)
         cases.append((name, message, data))
 
-    case("unsupported-version", "Unsupported SWARM platform schema version",
-         lambda data: data.update(swarm_platform_schema_version=2))
-    case("missing-version", "wan_gateway requires swarm_platform_schema_version=1",
-         lambda data: data.pop("swarm_platform_schema_version"))
-    case("missing-child-route", "Missing gateway route",
-         lambda data: data["facilities"][0]["wan_gateway"]["routes"].pop())
-    case("duplicate-child-route", "Invalid or duplicate gateway route",
-         lambda data: data["facilities"][0]["wan_gateway"]["routes"].append(
-             copy.deepcopy(data["facilities"][0]["wan_gateway"]["routes"][0])))
-    case("unknown-attachment", "Unknown or non-local gateway attachment",
-         lambda data: data["facilities"][0]["wan_gateway"].update(attachment_zone="missing"))
-    case("unknown-access-link", "Unknown or non-local gateway access link",
-         lambda data: data["facilities"][0]["wan_gateway"].update(access_link="missing"))
-    case("missing-access-hop", "Gateway route must end with the configured access link",
-         lambda data: data["facilities"][0]["wan_gateway"]["routes"][0]["links"].pop())
+    def gateway_routes(data):
+        facility = data["facilities"][0]
+        return [route for route in facility["routes"] if route["dst"] == facility["gateway_zone"]]
+
+    def drop_gateway_route(data):
+        data["facilities"][0]["routes"].remove(gateway_routes(data)[0])
+
+    case("missing-gateway-route", "has no route to gateway zone", drop_gateway_route)
+    case("gateway-zone-name-in-use", "is already used",
+         lambda data: data["facilities"][0].update(gateway_zone=data["facilities"][0]["clusters"][0]["name"]))
+    case("unknown-gateway-link", "Unknown link: 'missing'",
+         lambda data: gateway_routes(data)[0]["links"].__setitem__(0, "missing"))
+    case("unknown-gateway-zone", "Unknown zone: 'missing'",
+         lambda data: gateway_routes(data)[0].update(dst="missing"))
 
     with tempfile.TemporaryDirectory(prefix="gateway-schema-", dir=Path.cwd()) as temporary:
         for name, message, data in cases:

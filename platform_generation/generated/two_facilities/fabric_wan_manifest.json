@@ -1,12 +1,12 @@
 {
   "available_physical_link_count": 33,
   "default_bandwidth_gbps": 100.0,
-  "default_latency_ms": 10.0,
+  "default_latency_ms": null,
   "disconnected_pairs": [],
   "facility_count": 2,
-  "generated_at_utc": "2026-11-10T21:07:44.153340+00:00",
+  "generated_at_utc": "2026-12-21T14:11:54.556008+00:00",
   "included_physical_link_count": 1,
-  "latency_override_count": 0,
+  "latency_override_count": 6,
   "latency_sources": {
     "fabric_ATLA_DALL": {
       "eligible_measurements": [
@@ -54,7 +54,6 @@
   "source": "platform_generation/fabric_data/us_topology.json",
   "transit_sites": [],
   "warnings": [
-    "No eligible direct latency measurement for physical link(s): ATLA__STAR, EDUKY__STAR, MASS__NEWY, SALT__SEAT, STAR__TACC, STAR__WASH.",
-    "Using the explicitly supplied 10 ms fallback for physical link(s): ATLA__STAR, EDUKY__STAR, MASS__NEWY, SALT__SEAT, STAR__TACC, STAR__WASH."
+    "No eligible direct latency measurement for physical link(s): ATLA__STAR, EDUKY__STAR, MASS__NEWY, SALT__SEAT, STAR__TACC, STAR__WASH."
   ]
 }

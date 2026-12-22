@@ -1,8 +1,7 @@
 """Exercise real WRENCH loading and compare its resources with the SimGrid audit.
 
-Patched WRENCH accepts the generated FSMod-backed platform. Unpatched WRENCH
-fails its legacy disk-mount check; that mode verifies truthful failure reporting
-and intact resources rather than claiming successful loading.
+WRENCH must accept the generated FSMod-backed platform as is: the disks of an
+FSMod storage backing a registered file system carry no mount property.
 """
 
 import argparse
@@ -52,7 +51,6 @@ def main():
     parser.add_argument("--report-dir", type=Path, required=True)
     parser.add_argument("--invalid-inputs", action="store_true")
     parser.add_argument("--compatible-smoke", action="store_true")
-    parser.add_argument("--expect-compatible", action="store_true")
     args = parser.parse_args()
     runner, loader, platform = (p.resolve() for p in (args.runner, args.loader, args.platform))
     output = args.report_dir.resolve()
@@ -68,7 +66,7 @@ def main():
         # WRENCH lifecycle. It is not a reduced version of the FABRIC platform
         # and makes no claim about JBOD/storage compatibility.
         link = {"bandwidth": "1Gbps", "latency": "1us"}
-        fixture = {"swarm_platform_schema_version": 1, "facilities": [{
+        fixture = {"facilities": [{
             "name": "test_facility", "clusters": [{
                 "name": "test_control", "prefix": "test_host_", "suffix": "", "count": 1,
                 "node": {"speed": "1Gf", "cores": 1, "private_link": link, "loopback": link},
@@ -103,35 +101,24 @@ def main():
         help_result = run([str(runner), "--help"], output, env)
         require(help_result.returncode == 0 and "--check-platform" in help_result.stdout, "Help failed")
         config = json.loads(platform.read_text())
-        config["swarm_platform_schema_version"] = 99
-        unsupported = output / "unsupported-schema.json"
-        unsupported.write_text(json.dumps(config), encoding="utf-8")
-        result = run([str(runner), "--check-platform", "--platform", str(unsupported),
+        config["routes"][0]["links"][0] = "missing_link"
+        unknown_link = output / "unknown-link.json"
+        unknown_link.write_text(json.dumps(config), encoding="utf-8")
+        result = run([str(runner), "--check-platform", "--platform", str(unknown_link),
                       "--loader", str(loader)], output, env)
         report = json.loads(result.stdout)
         require(result.returncode == 1 and report["stage"] == "instantiate-platform"
-                and "version" in report["error"].lower(), "Loader schema error was hidden")
-        print("Input errors and loader schema errors are reported without changing the platform")
+                and "Unknown link: 'missing_link'" in report["error"], "Loader error was hidden")
+        print("Input errors and loader errors are reported without changing the platform")
     else:
         report_path = output / "wrench-load.json"
         # Exercise both the built-in local loader path and an explicit override.
         for arguments in ([], ["--loader", str(loader)]):
             result = run(base + arguments + ["--report", str(report_path)], output, env)
             report = json.loads(report_path.read_text())
-            if args.expect_compatible:
-                require(result.returncode == 0 and report["status"] == "passed"
-                        and report["wrench_platform_accepted"] and report["stage"] == "platform-loaded",
-                        f"Patched WRENCH loading failed: {report.get('error')}")
-                require(report["wrench_fsmod_compat_version"] == 1, "Wrong compatibility patch version")
-                require(all(disk["mount_property"] is None for disk in report["inventory"]["disks"]),
-                        "Raw disk mounts were changed to bypass compatibility checks")
-            else:
-                require(result.returncode == 1, "Unpatched WRENCH unexpectedly accepts this platform")
-                require(report["status"] == "failed" and not report["wrench_platform_accepted"],
-                        "A rejected WRENCH platform was reported as accepted")
-                require(report["stage"] == "instantiate-platform" and
-                        "two disks with the same mount point '/'" in report["error"],
-                        f"Unexpected loading failure: {report.get('error')}")
+            require(result.returncode == 0 and report["status"] == "passed"
+                    and report["wrench_platform_accepted"] and report["stage"] == "platform-loaded",
+                    f"WRENCH loading failed: {report.get('error')}")
             require(not report["agents_attached"] and not report["simulation_launched"], "Unexpected execution")
             require(report["wrench_and_simgrid_hosts_agree"], "Different WRENCH host list")
             require(report["platform"] == str(platform) and report["loader"] == str(loader), "Wrong input paths")
@@ -142,7 +129,7 @@ def main():
         require(reference["status"] == "passed", "Reference resource audit failed")
         compare_inventory(report["inventory"], reference)
         (output / "simgrid-audit.json").write_text(json.dumps(reference, indent=2) + "\n", encoding="utf-8")
-        print(json.dumps({"test_status": "passed", "wrench_platform_accepted": args.expect_compatible,
+        print(json.dumps({"test_status": "passed", "wrench_platform_accepted": True,
                           "inventory_matches_simgrid_audit": True, "counts": report["counts"]}))
     require(hashlib.sha256(platform.read_bytes()).hexdigest() == before, "Generated platform was modified")
 

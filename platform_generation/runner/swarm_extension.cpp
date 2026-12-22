@@ -141,11 +141,6 @@ int main(int argc, char** argv) {
                  {"wrench_platform_accepted", false},
                  {"agents_attached", false}, {"simulation_launched", false}};
   json config;
-#ifdef WRENCH_SWARM_FSMOD_COMPAT_VERSION
-  report["wrench_fsmod_compat_version"] = WRENCH_SWARM_FSMOD_COMPAT_VERSION;
-#else
-  report["wrench_fsmod_compat_version"] = 0;
-#endif
   std::shared_ptr<wrench::Simulation> simulation;
   try {
     options = parse_options(argc, argv);

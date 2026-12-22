@@ -2,11 +2,21 @@
 
 #include <wrench.h>
 #include <wrench/simgrid_S4U_util/S4U_Simulation.h>
-#include "../loader/ResourceMetadata.hpp"
+#include <limits>
 #include <map>
+#include <optional>
 #include <set>
 
 namespace swarm_extension {
+// Optional RAM of a host description, as a positive integer number of GB (the loader applies the same rule)
+inline std::optional<int> memory_gb(const nlohmann::json& config, const std::string& key, const std::string& context) {
+  if (!config.contains(key)) return std::nullopt;
+  const auto& value = config.at(key);
+  if (!value.is_number_integer() || value <= 0 || value > std::numeric_limits<int>::max())
+    throw std::invalid_argument(context + "." + key + " must be a positive integer (GB)");
+  return value.get<int>();
+}
+
 inline nlohmann::json memory_metadata(const nlohmann::json& config) {
   using json = nlohmann::json;
   if (!config.contains("swarm") || !config.at("swarm").contains("memory")) return nullptr;
@@ -24,13 +34,13 @@ inline nlohmann::json memory_metadata(const nlohmann::json& config) {
   };
   auto add_storage = [&](const auto& storage) {
     const std::string name = storage.at("name");
-    add(name + "_server", swarm_platform::memory_gb(storage, "server_memory_gb", name));
+    add(name + "_server", memory_gb(storage, "server_memory_gb", name));
   };
   for (const auto& facility : config.at("facilities")) {
     for (const auto& cluster : facility.at("clusters")) {
       const std::string name = cluster.at("name");
       compute_specs.emplace(name, cluster);
-      const auto gb = swarm_platform::memory_gb(cluster.at("node"), "memory_gb", name);
+      const auto gb = memory_gb(cluster.at("node"), "memory_gb", name);
       for (int i = 0; i < cluster.at("count").get<int>(); ++i)
         add(cluster.at("prefix").get<std::string>() + std::to_string(i) + cluster.at("suffix").get<std::string>(), gb);
     }

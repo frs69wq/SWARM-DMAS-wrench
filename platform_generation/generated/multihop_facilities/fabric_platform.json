@@ -90,7 +90,7 @@
             "memory_amount_in_gb": "256"
           },
           "node": {
-            "speed": "10Tf",
+            "speed": "156.25Gf",
             "cores": 64,
             "memory_gb": 256,
             "private_link": {
@@ -112,27 +112,27 @@
         {
           "name": "local_ATLA_cluster_ATLA_small_1_management_cluster_ATLA_small_1_compute",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_ATLA_cluster_ATLA_small_1_management_cluster_ATLA_small_1_scratch",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_ATLA_facility_ATLA_control_cluster_ATLA_small_1_management",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_ATLA_facility_ATLA_control_facility_ATLA_shared",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_ATLA_wan_access",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         }
       ],
       "routes": [
@@ -213,51 +213,50 @@
           "links": [
             "local_ATLA_facility_ATLA_control_facility_ATLA_shared"
           ]
+        },
+        {
+          "src": "cluster_ATLA_small_1_compute",
+          "dst": "facility_ATLA_gateway",
+          "links": [
+            "local_ATLA_cluster_ATLA_small_1_management_cluster_ATLA_small_1_compute",
+            "local_ATLA_facility_ATLA_control_cluster_ATLA_small_1_management",
+            "local_ATLA_wan_access"
+          ]
+        },
+        {
+          "src": "cluster_ATLA_small_1_management",
+          "dst": "facility_ATLA_gateway",
+          "links": [
+            "local_ATLA_facility_ATLA_control_cluster_ATLA_small_1_management",
+            "local_ATLA_wan_access"
+          ]
+        },
+        {
+          "src": "cluster_ATLA_small_1_scratch",
+          "dst": "facility_ATLA_gateway",
+          "links": [
+            "local_ATLA_cluster_ATLA_small_1_management_cluster_ATLA_small_1_scratch",
+            "local_ATLA_facility_ATLA_control_cluster_ATLA_small_1_management",
+            "local_ATLA_wan_access"
+          ]
+        },
+        {
+          "src": "facility_ATLA_control",
+          "dst": "facility_ATLA_gateway",
+          "links": [
+            "local_ATLA_wan_access"
+          ]
+        },
+        {
+          "src": "facility_ATLA_shared",
+          "dst": "facility_ATLA_gateway",
+          "links": [
+            "local_ATLA_facility_ATLA_control_facility_ATLA_shared",
+            "local_ATLA_wan_access"
+          ]
         }
       ],
-      "wan_gateway": {
-        "name": "ATLA_router",
-        "attachment_zone": "facility_ATLA_control",
-        "access_link": "local_ATLA_wan_access",
-        "routes": [
-          {
-            "zone": "cluster_ATLA_small_1_compute",
-            "links": [
-              "local_ATLA_cluster_ATLA_small_1_management_cluster_ATLA_small_1_compute",
-              "local_ATLA_facility_ATLA_control_cluster_ATLA_small_1_management",
-              "local_ATLA_wan_access"
-            ]
-          },
-          {
-            "zone": "cluster_ATLA_small_1_management",
-            "links": [
-              "local_ATLA_facility_ATLA_control_cluster_ATLA_small_1_management",
-              "local_ATLA_wan_access"
-            ]
-          },
-          {
-            "zone": "cluster_ATLA_small_1_scratch",
-            "links": [
-              "local_ATLA_cluster_ATLA_small_1_management_cluster_ATLA_small_1_scratch",
-              "local_ATLA_facility_ATLA_control_cluster_ATLA_small_1_management",
-              "local_ATLA_wan_access"
-            ]
-          },
-          {
-            "zone": "facility_ATLA_control",
-            "links": [
-              "local_ATLA_wan_access"
-            ]
-          },
-          {
-            "zone": "facility_ATLA_shared",
-            "links": [
-              "local_ATLA_facility_ATLA_control_facility_ATLA_shared",
-              "local_ATLA_wan_access"
-            ]
-          }
-        ]
-      }
+      "gateway_zone": "facility_ATLA_gateway"
     },
     {
       "name": "CLEM",
@@ -349,7 +348,7 @@
             "memory_amount_in_gb": "256"
           },
           "node": {
-            "speed": "10Tf",
+            "speed": "156.25Gf",
             "cores": 64,
             "memory_gb": 256,
             "private_link": {
@@ -371,27 +370,27 @@
         {
           "name": "local_CLEM_cluster_CLEM_small_1_management_cluster_CLEM_small_1_compute",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_CLEM_cluster_CLEM_small_1_management_cluster_CLEM_small_1_scratch",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_CLEM_facility_CLEM_control_cluster_CLEM_small_1_management",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_CLEM_facility_CLEM_control_facility_CLEM_shared",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         },
         {
           "name": "local_CLEM_wan_access",
           "bandwidth": "100Gbps",
-          "latency": "0.5ms"
+          "latency": "0.01ms"
         }
       ],
       "routes": [
@@ -472,51 +471,50 @@
           "links": [
             "local_CLEM_facility_CLEM_control_facility_CLEM_shared"
           ]
+        },
+        {
+          "src": "cluster_CLEM_small_1_compute",
+          "dst": "facility_CLEM_gateway",
+          "links": [
+            "local_CLEM_cluster_CLEM_small_1_management_cluster_CLEM_small_1_compute",
+            "local_CLEM_facility_CLEM_control_cluster_CLEM_small_1_management",
+            "local_CLEM_wan_access"
+          ]
+        },
+        {
+          "src": "cluster_CLEM_small_1_management",
+          "dst": "facility_CLEM_gateway",
+          "links": [
+            "local_CLEM_facility_CLEM_control_cluster_CLEM_small_1_management",
+            "local_CLEM_wan_access"
+          ]
+        },
+        {
+          "src": "cluster_CLEM_small_1_scratch",
+          "dst": "facility_CLEM_gateway",
+          "links": [
+            "local_CLEM_cluster_CLEM_small_1_management_cluster_CLEM_small_1_scratch",
+            "local_CLEM_facility_CLEM_control_cluster_CLEM_small_1_management",
+            "local_CLEM_wan_access"
+          ]
+        },
+        {
+          "src": "facility_CLEM_control",
+          "dst": "facility_CLEM_gateway",
+          "links": [
+            "local_CLEM_wan_access"
+          ]
+        },
+        {
+          "src": "facility_CLEM_shared",
+          "dst": "facility_CLEM_gateway",
+          "links": [
+            "local_CLEM_facility_CLEM_control_facility_CLEM_shared",
+            "local_CLEM_wan_access"
+          ]
         }
       ],
-      "wan_gateway": {
-        "name": "CLEM_router",
-        "attachment_zone": "facility_CLEM_control",
-        "access_link": "local_CLEM_wan_access",
-        "routes": [
-          {
-            "zone": "cluster_CLEM_small_1_compute",
-            "links": [
-              "local_CLEM_cluster_CLEM_small_1_management_cluster_CLEM_small_1_compute",
-              "local_CLEM_facility_CLEM_control_cluster_CLEM_small_1_management",
-              "local_CLEM_wan_access"
-            ]
-          },
-          {
-            "zone": "cluster_CLEM_small_1_management",
-            "links": [
-              "local_CLEM_facility_CLEM_control_cluster_CLEM_small_1_management",
-              "local_CLEM_wan_access"
-            ]
-          },
-          {
-            "zone": "cluster_CLEM_small_1_scratch",
-            "links": [
-              "local_CLEM_cluster_CLEM_small_1_management_cluster_CLEM_small_1_scratch",
-              "local_CLEM_facility_CLEM_control_cluster_CLEM_small_1_management",
-              "local_CLEM_wan_access"
-            ]
-          },
-          {
-            "zone": "facility_CLEM_control",
-            "links": [
-              "local_CLEM_wan_access"
-            ]
-          },
-          {
-            "zone": "facility_CLEM_shared",
-            "links": [
-              "local_CLEM_facility_CLEM_control_facility_CLEM_shared",
-              "local_CLEM_wan_access"
-            ]
-          }
-        ]
-      }
+      "gateway_zone": "facility_CLEM_gateway"
     }
   ],
   "storage_systems": [],
@@ -568,7 +566,6 @@
       "size": "500TB"
     }
   ],
-  "swarm_platform_schema_version": 1,
   "swarm": {
     "memory": {
       "unit": "GB",

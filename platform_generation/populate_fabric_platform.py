@@ -668,8 +668,9 @@ def populate_platform(wan: Any, spec: Any) -> dict[str, Any]:
             # The JSON loader creates the reverse route automatically.
             facility["routes"].append({"src": left, "dst": right, "links": path})
 
-        # Optional extension consumed by our repository-local loader. Keep the
-        # existing local routes and resources; add one shared WAN access link.
+        # Optional WAN attachment. Keep the existing local routes and resources;
+        # add one shared WAN access link and a gateway zone holding the facility
+        # router, reached from every facility zone through the control zone.
         gateway_defaults = defaults.get("wan_gateway_access")
         gateway_override = facility_spec.get("wan_gateway_access")
         if gateway_defaults is not None or gateway_override is not None:
@@ -696,19 +697,18 @@ def populate_platform(wan: Any, spec: Any) -> dict[str, Any]:
             facility["links"].append(
                 {"name": access_link, "bandwidth": gateway_bw, "latency": f"{gateway_latency:g}ms"}
             )
-            facility["wan_gateway"] = {
-                "name": f"{facility_name}_router",
-                "attachment_zone": control_zone,
-                "access_link": access_link,
-                "routes": [
+            gateway_zone = f"facility_{slug}_gateway"
+            if gateway_zone in facility_nodes:
+                raise ValueError(f"Generated zone name '{gateway_zone}' is not unique.")
+            facility["gateway_zone"] = gateway_zone
+            for node in sorted(facility_nodes):
+                facility["routes"].append(
                     {
-                        "zone": node,
+                        "src": node,
+                        "dst": gateway_zone,
                         "links": shortest_path(graph, node, control_zone) + [access_link],
                     }
-                    for node in sorted(facility_nodes)
-                ],
-            }
-            platform["swarm_platform_schema_version"] = 1
+                )
 
     platform["swarm"] = {
         "memory": {

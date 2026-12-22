@@ -6,7 +6,7 @@ The WAN topology is generated independently from resource population:
 python platform_generation/generate_fabric_wan.py \
   --input-snapshot platform_generation/fabric_data/us_topology.json \
   --sites ATLA CLEM DALL EDUKY FIU GATECH GPN HAWI INDI KANS LOSA MASS MAX MICH NCSA NEWY PRIN PSC RUTG SALT SEAT SRI STAR TACC UCSD UTAH WASH \
-  --default-latency-ms 10 \
+  --latency-overrides platform_generation/fabric_data/latency_estimates.json \
   --output platform_generation/generated/fabric_wan.json \
   --manifest-out platform_generation/generated/fabric_wan_manifest.json
 ```
@@ -28,11 +28,40 @@ Pass `--wan`, `--spec`, and `--output` to select other files. The population
 script does not modify either input.
 
 The [SWARM extension runner](runner/README.md) checks the generated JSON through
-WRENCH's real platform-loading entry point. Use the repository's
-[WRENCH compatibility build](compat/wrench/README.md) to load the existing FSMod
-JBOD stores and attach storage services to those same filesystems. Loading and
-resource checks pass for both two-facility fixtures and the full platform.
-Unpatched WRENCH rejects the member disks as having duplicate default `/` mounts.
+WRENCH's real platform-loading entry point. The platforms need a WRENCH whose
+platform sanity check ignores the disks of FSMod storages backing registered
+file systems (see the [runner README](runner/README.md#wrench-and-fsmod-storage)).
+Loading and resource checks pass for both two-facility fixtures and the full
+platform.
+
+## WAN latency estimates
+
+Six physical links have no direct latency measurement in the archived matrices:
+ATLA–STAR, EDUKY–STAR, MASS–NEWY, SALT–SEAT, STAR–TACC and STAR–WASH. The
+matrices have records for some of these pairs, but their probes crossed 3 or 4
+sites, so they only give upper bounds. These links get their latency from
+`fabric_data/latency_estimates.json`, passed with `--latency-overrides` (recorded
+as `explicit_override` in the manifest). Each estimate is the link's great-circle
+distance (`km` in `us_topology.json`) at 200 km/ms, multiplied by 1.571. That
+factor is the median of measured latency over distance-based latency for the 27
+measured links. Every estimate is below its multi-site upper bound when one exists.
+
+| Link | Distance | Estimate | Upper bound |
+|---|---:|---:|---:|
+| ATLA–STAR | 999 km | 7.844 ms | 19.77 ms (4 sites) |
+| EDUKY–STAR | 561 km | 4.407 ms | none |
+| MASS–NEWY | 200 km | 1.570 ms | none |
+| SALT–SEAT | 1124 km | 8.828 ms | 18.37 ms (3 sites) |
+| STAR–TACC | 1569 km | 12.327 ms | none |
+| STAR–WASH | 994 km | 8.450 ms (formula: 7.810 ms) | 13.44 ms (3 sites) |
+
+STAR–WASH is raised from 7.810 ms to 8.450 ms. Below 8.403 ms, NEWY→WASH→STAR
+(2.536 ms + STAR–WASH) becomes shorter than the measured direct NEWY–STAR link
+(10.939 ms), and latency-based routing would move about 60 routes off this
+1200 Gbps link onto the 100 Gbps STAR–WASH link. With 8.450 ms, all routes are the
+same as with the former 10 ms fallback.
+
+Replace an estimate with a measurement when one becomes available.
 
 ## Resource specification
 
@@ -56,7 +85,8 @@ resources.
 - `defaults.wan_gateway_access` optionally defines one shared WAN access link
   per facility. A facility's `wan_gateway_access` override can replace its
   bandwidth or latency. These are modeling assumptions, not measurements.
-  Files using this extension require the repository-local loader below.
+  Gateway routes need a SimGrid that resolves routes through a gateway placed in
+  a child zone (see the [loader README](loader/README.md#gateway-zones)).
 - `defaults.cluster_generation` provides the profile, count, and name template
   used for any facility that omits `clusters`. Template placeholders are
   `{facility}`, `{profile}`, and `{index}`; the generated cluster index starts
@@ -150,14 +180,12 @@ direction would cause a duplicate-route error during loading.
 The WAN platform supplies inter-facility links and routes between facility
 zones. The population step preserves those top-level physical resources.
 When `wan_gateway_access` is configured, it adds one local shared access link
-and a `wan_gateway` description per facility. The gateway attaches at the
-control-host zone, and all child zones receive explicit paths to it. Existing
-local paths, hosts, and storage resources are preserved.
-
-The original external loader cannot consume gateway descriptions. Use the
-[repository-local loader](loader/README.md) for these files. Documents generated
-without gateway access retain the original loader schema and its missing WAN
-gateway connectivity.
+and a `gateway_zone` per facility (`facility_<name>_gateway`), which holds the
+facility router. Every facility zone gets an ordinary route to that gateway
+zone: its local path to the control-host zone followed by the access link.
+Existing local paths, hosts, and storage resources are preserved. Documents
+generated without gateway access keep the router directly in the facility zone,
+so inter-facility traffic crosses no facility link.
 
 ## Two-facility gateway fixture
 
@@ -166,7 +194,7 @@ The ATLA/DALL fixture is separate from the previously generated full platform:
 ```bash
 python3 platform_generation/generate_fabric_wan.py \
   --input-snapshot platform_generation/fabric_data/us_topology.json \
-  --sites ATLA DALL --strict --default-latency-ms 10 \
+  --sites ATLA DALL --strict --latency-overrides platform_generation/fabric_data/latency_estimates.json \
   --output platform_generation/generated/two_facilities/fabric_wan.json \
   --manifest-out platform_generation/generated/two_facilities/fabric_wan_manifest.json
 python3 platform_generation/populate_fabric_platform.py \
@@ -174,7 +202,7 @@ python3 platform_generation/populate_fabric_platform.py \
   --output platform_generation/generated/two_facilities/fabric_platform.json
 ```
 
-The fallback is explicitly supplied because the WAN script validates all input
+The latency estimates are supplied because the WAN script validates all input
 links before subset routing. The ATLA/DALL link itself uses its archived direct
 measurement. The fixture has 24 hosts, 24 disks, 4 filesystems and 77 configured
 links (including one physical WAN link and two WAN access links). SimGrid adds
@@ -205,7 +233,7 @@ platform:
 ```bash
 python3 platform_generation/generate_fabric_wan.py \
   --input-snapshot platform_generation/fabric_data/us_topology.json \
-  --sites ATLA CLEM --strict --default-latency-ms 10 \
+  --sites ATLA CLEM --strict --latency-overrides platform_generation/fabric_data/latency_estimates.json \
   --output platform_generation/generated/multihop_facilities/fabric_wan.json \
   --manifest-out platform_generation/generated/multihop_facilities/fabric_wan_manifest.json
 python3 platform_generation/populate_fabric_platform.py \
